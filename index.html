@@ -57,6 +57,13 @@ button:focus:not(:focus-visible), .btn:focus:not(:focus-visible) { outline: none
 .tiles .on { background: #ffc629; border-color: #1d2b45; }
 .chips { margin: 8px -16px 0; padding: 0 12px; }
 .chips button { display: inline-block; vertical-align: top; margin: 0 4px; min-height: 42px; padding: 5px 14px; border: 1px solid #b9c3d3; border-radius: 21px; background: #fff; font-size: 17px; line-height: 1.6; }
+.find { float: left; min-height: 44px; margin: -5px 0 0; padding: 5px 14px; border: 2px solid #1d2b45; border-radius: 22px; background: #fff; font-size: 18px; font-weight: 700; line-height: 1.6; }
+.q:after { content: ""; display: table; clear: both; }
+.find svg { vertical-align: -5px; margin-left: 6px; }
+.find.on { background: #1d2b45; color: #fff; }
+.sbox { position: relative; }
+.sbox svg { position: absolute; right: 14px; top: 17px; color: #5f6c82; }
+.sbox input { padding-right: 46px; }
 .list { max-height: 246px; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; border: 2px solid #d5dce7; border-radius: 14px; }
 .list button { display: block; width: 100%; min-height: 52px; padding: 9px 14px; border: 0; border-bottom: 1px solid #e3e8f0; background: #fff; font-size: 19px; line-height: 1.5; text-align: right; }
 .list button:last-child { border-bottom: 0; }
@@ -111,12 +118,12 @@ a.send { color: #fff; }
 
   <form id="order" class="hide" novalidate>
     <div class="card" id="c-from">
-      <div class="q"><span class="n"><b>1</b><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span>من أين؟</div>
+      <div class="q"><span class="n"><b>1</b><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span>من أين؟<button type="button" id="find" class="find"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><span id="findtxt">بحث</span></button></div>
       <div id="places"></div>
       <button type="button" id="more" class="big more hide">إضافة مكان آخر <span class="fee">+ <span id="extra"></span></span></button>
       <div id="picker">
         <div class="tiles side" id="cats"></div>
-        <input id="from" type="text" maxlength="38" autocomplete="off" aria-label="اسم المحل" placeholder="أو اكتب اسم المحل">
+        <div class="sbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input id="from" type="text" maxlength="38" autocomplete="off" aria-label="ابحث عن محل أو اكتب اسمه" placeholder="ابحث أو اكتب اسم المحل"></div>
         <div class="list hide" id="shops"></div>
         <button type="button" id="cancel" class="link hide">إغلاق</button>
       </div>
@@ -245,7 +252,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
       x.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1d2b45" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
       d.appendChild(x); d.appendChild(document.createTextNode(places[i].n)); P.appendChild(d);
     })(i);
-    show("picker", adding); show("more", !adding && places.length < MAX); show("cancel", adding && places.length > 0);
+    show("picker", adding); show("more", !adding && places.length < MAX); show("cancel", adding && places.length > 0 && !finding); show("find", places.length < MAX);
     $("what").placeholder = places.length > 1 ? "اكتب ما تريده من كل مكان" : "اكتب ما تريده هنا";
     text($("total"), money(fee(places.length)));
     drawItems(); check();
@@ -255,7 +262,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     n = trim(n).replace(/\s*\+\s*/g, " ");
     for (i = 0; i < places.length; i++) if (places[i].n === n) dup = true;
     if (n && !dup && places.length < MAX) places.push({ n: n, c: c });
-    adding = !places.length; $("from").value = ""; openCat(-1); drawPlaces();
+    adding = !places.length; $("from").value = ""; find(false); openCat(-1); drawPlaces();
   }
   function removePlace(i) {
     var c = places[i].c, k, same = false, p, was;
@@ -270,24 +277,52 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     drawPlaces();
   }
   $("more").onclick = function () { adding = true; drawPlaces(); };
-  $("cancel").onclick = function () { adding = false; $("from").value = ""; openCat(-1); drawPlaces(); };
+  $("cancel").onclick = function () { adding = false; $("from").value = ""; find(false); openCat(-1); drawPlaces(); };
 
   /* القائمة: محلات النوع المختار، أو نتائج البحث عند الكتابة */
   var tiles = [];
   function norm(t) { return t.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase(); }
+  // هيكل الكلمة بلا حروف مدّ، ليجد «انور مكي» «أنوار مكة»
+  function bone(t) { return norm(t).replace(/^ال/, "").replace(/[اويهءئؤ]/g, ""); }
+  function words(t) { return norm(t).replace(/[^\u0621-\u064Aa-z0-9 ]/g, " ").split(/ +/); }
+  // 2: تطابق مباشر، 1: تطابق تقريبي، 0: لا يوجد
+  function match(name, type, q) {
+    if (norm(name).indexOf(norm(q)) >= 0) return 2;
+    var w = words(q), h = words(name + " " + type), i, j, ok, b, used = 0;
+    for (i = 0; i < w.length; i++) {
+      if (!w[i]) continue;
+      ok = false; b = bone(w[i]);
+      for (j = 0; j < h.length; j++) if (h[j] && (h[j].indexOf(w[i]) >= 0 || (b.length > 1 && bone(h[j]).indexOf(b) === 0))) ok = true;
+      if (!ok) return 0;
+      used++;
+    }
+    return used ? 1 : 0;
+  }
   function drawList() {
-    var L = $("shops"), q = trim($("from").value), nq = norm(q), i, k, n = 0;
+    var L = $("shops"), q = trim($("from").value), i, k, n = 0;
     L.innerHTML = "";
     function row(name, c) { n++; L.appendChild(btn(name, function () { addPlace(name, c); })); }
     if (q) {
-      for (i = 0; i < SHOPS.length; i++) for (k = 0; k < SHOPS[i][2].length; k++) if (norm(SHOPS[i][2][k]).indexOf(nq) >= 0) row(SHOPS[i][2][k], i);
-      L.insertBefore(btn("إضافة «" + q + "»", function () { addPlace(q, -1); }, "add"), L.firstChild); n++;
+      for (var lvl = 2; lvl > 0; lvl--) for (i = 0; i < SHOPS.length; i++) for (k = 0; k < SHOPS[i][2].length; k++)
+        if (match(SHOPS[i][2][k], SHOPS[i][0], q) === lvl) row(SHOPS[i][2][k], i);
+      L.appendChild(btn("إضافة «" + q + "» كما كُتب", function () { addPlace(q, -1); }, "add")); n++;
     } else if (cat >= 0 && SHOPS[cat][2].length) {
       row("أقرب " + (SHOPS[cat][0] === "تسوّق" ? "سوبرماركت" : SHOPS[cat][0] === "لحوم" ? "ملحمة" : SHOPS[cat][0] === "حلويات" ? "محل حلويات" : SHOPS[cat][0]), cat);
       for (k = 0; k < SHOPS[cat][2].length; k++) row(SHOPS[cat][2][k], cat);
     }
     show("shops", n > 0); L.scrollTop = 0;
   }
+  /* وضع البحث: يخفي الأنواع ويفتح لوحة المفاتيح */
+  var finding = false;
+  function find(on) {
+    finding = on; show("cats", !on); $("find").className = "find" + (on ? " on" : ""); text($("findtxt"), on ? "إغلاق" : "بحث");
+  }
+  $("find").onclick = function () {
+    if (finding) { $("from").value = ""; find(false); openCat(-1); if (places.length) { adding = false; } drawPlaces(); return; }
+    if (places.length >= MAX) return;
+    adding = true; $("from").value = ""; openCat(-1); drawPlaces(); find(true);
+    $("c-from").scrollIntoView(); $("from").focus();
+  };
   function openCat(i) {
     cat = i === cat ? -1 : i;
     for (var k = 0; k < tiles.length; k++) { tiles[k].className = k === cat ? "on" : ""; tiles[k].setAttribute("aria-expanded", k === cat ? "true" : "false"); }
