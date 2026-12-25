@@ -108,12 +108,12 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
         <div class="row w2 kpi" id="kpi"></div>
       </div>
       <div class="card">
-        <h2>التوصيلات آخر 14 يوم</h2>
+        <h2>التوصيلات في آخر 14 يوماً</h2>
         <div class="bars" id="bars"></div>
         <div class="days" id="days"></div>
-        <p class="mut" style="margin-top:8px">اكبس على أي يوم لتشوف تفاصيله.</p>
+        <p class="mut" style="margin-top:8px">اضغط على أي يوم لعرض تفاصيله.</p>
       </div>
-      <div class="card"><h2>أكثر المحلات طلباً</h2><div id="shops"></div></div>
+      <div class="card"><h2>المحلات الأكثر طلباً</h2><div id="shops"></div></div>
       <div class="card"><h2 id="ltitle"></h2><div id="log"></div></div>
     </div>
   </div>
@@ -142,12 +142,12 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   function clock(t) { var d = new Date(t + AMMAN), h = d.getUTCHours(), m = d.getUTCMinutes(); return (h % 12 || 12) + ":" + (m < 10 ? "0" : "") + m + (h < 12 ? " ص" : " م"); }
   function dayName(back) {
     if (back === 0) return "اليوم";
-    if (back === 1) return "امبارح";
+    if (back === 1) return "أمس";
     var d = dayDate(dayNo(now()) - back);
     return WD[d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1);
   }
   function mins(m) { return m < 60 ? m + " دقيقة" : Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + (m % 60) + " ساعة"; }
-  function count(n) { return n === 0 ? "ولا طلب" : n === 1 ? "طلب واحد" : n === 2 ? "طلبين" : n + (n <= 10 ? " طلبات" : " طلب"); }
+  function count(n) { return n === 0 ? "لا طلبات" : n === 1 ? "طلب واحد" : n === 2 ? "طلبان" : n + (n <= 10 ? " طلبات" : " طلب"); }
 
   function api(o, cb) {
     var x = new XMLHttpRequest(), fin = false;
@@ -166,8 +166,8 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     var v = ++ver;
     api({ a: "list" }, function (r) {
       if (v !== ver) return; // في تعديل أحدث من هالرد
-      if (r && r.error === "key") { try { localStorage.removeItem("aa_key"); } catch (e) {} login("الرمز غلط. اطلب الرابط من جديد."); return; }
-      if (!r || !r.ok) { err("ما في اتصال. الأرقام اللي قدامك ممكن تكون قديمة."); return; }
+      if (r && r.error === "key") { try { localStorage.removeItem("aa_key"); } catch (e) {} login("الرمز غير صحيح. اطلب الرابط من جديد."); return; }
+      if (!r || !r.ok) { err("لا يوجد اتصال. قد تكون الأرقام المعروضة قديمة."); return; }
       try { localStorage.setItem("aa_key", key); } catch (e) {}
       err(""); skew = r.now - new Date().getTime();
       text($("sub"), "آخر تحديث " + clock(now()));
@@ -183,11 +183,11 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     clearTimeout(toastT); show("toast", false);
     api({ a: "set", id: o.id, s: s }, function (r) {
       saving--;
-      if (!r || !r.ok) { o.s = old[0]; o.c = old[1]; draw(); err("ما انحفظ التغيير. جرّب مرة ثانية."); window.scrollTo(0, 0); return; }
+      if (!r || !r.ok) { o.s = old[0]; o.c = old[1]; draw(); err("لم يُحفظ التغيير. حاول مرة أخرى."); window.scrollTo(0, 0); return; }
       err("");
       if (s !== NEW) {
         var t = $("toast"); t.innerHTML = "";
-        t.appendChild(document.createTextNode((s === OK ? "تم توصيل: " : "انلغى: ") + o.what.slice(0, 30)));
+        t.appendChild(document.createTextNode((s === OK ? "تم توصيل: " : "أُلغي: ") + o.what.slice(0, 30)));
         t.appendChild(btn("", "تراجع", function () { setState(o, NEW); }));
         show("toast", true); toastT = setTimeout(function () { show("toast", false); }, 12000);
       }
@@ -202,14 +202,14 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     c.appendChild(el("p", "what", o.what));
     c.appendChild(el("p", "line", "من: " + o.from));
     c.appendChild(el("p", "line", "إلى: " + (o.addr || "حسب الخريطة")));
-    c.appendChild(el("p", "mut" + (min >= 45 ? " late" : ""), min < 1 ? "إجا هلأ" : min < 1440 ? "صارله " + mins(min) : "من " + dayName(dayNo(now()) - dayNo(o.t))));
+    c.appendChild(el("p", "mut" + (min >= 45 ? " late" : ""), min < 1 ? "وصل الآن" : min < 1440 ? "منذ " + mins(min) : "منذ " + dayName(dayNo(now()) - dayNo(o.t))));
     var r = el("div", "row " + (o.map ? "w3" : "w2"));
     link(r, "اتصل", "tel:" + o.phone);
-    link(r, "واتساب", "https://wa.me/962" + o.phone.slice(1) + "?text=" + encodeURIComponent("تمام، وصلني طلبك: " + o.what));
+    link(r, "واتساب", "https://wa.me/962" + o.phone.slice(1) + "?text=" + encodeURIComponent("تم استلام طلبك: " + o.what));
     if (o.map) link(r, "الخريطة", "https://maps.google.com/?q=" + o.map);
     c.appendChild(r);
     c.appendChild(btn("done", "تم التوصيل", function () { setState(o, OK); }));
-    c.appendChild(btn("link", "انلغى الطلب", function () { setState(o, NO); }));
+    c.appendChild(btn("link", "إلغاء الطلب", function () { setState(o, NO); }));
     return c;
   }
   function drawOrders() {
@@ -218,7 +218,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     a.sort(function (p, q) { return p.t - q.t; }); // الأقدم أول
     text($("n0"), "الطلبات (" + a.length + ")");
     l.innerHTML = "";
-    if (!a.length) l.appendChild(el("div", "card empty", loaded ? "ما في طلبات باقية." : "لحظة، بنجيب الطلبات..."));
+    if (!a.length) l.appendChild(el("div", "card empty", loaded ? "لا توجد طلبات متبقية." : "جارٍ تحميل الطلبات..."));
     for (i = 0; i < a.length; i++) l.appendChild(card(a[i]));
   }
 
@@ -228,7 +228,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     for (var i = 0; i < orders.length; i++) {
       var o = orders[i], d = dayNo(o.t), c = o.c ? dayNo(o.c) : -1, got = d >= first && d <= last, end = c >= first && c <= last;
       if (got) r.got++;
-      if (end && o.s === OK) { r.ok++; r.time += Math.max(0, o.c - o.t); r.shops["$" + o.from] = (r.shops["$" + o.from] || 0) + 1; }
+      if (end && o.s === OK) { r.ok++; r.time += Math.max(0, o.c - o.t); var f = o.from.split(" + "); for (var j = 0; j < f.length; j++) r.shops["$" + f[j]] = (r.shops["$" + f[j]] || 0) + 1; }
       if (end && o.s === NO) r.no++;
       if (end || (got && o.s === NEW)) r.list.push(o);
     }
@@ -239,23 +239,23 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   function kpi(label, val) { var s = el("span"); s.appendChild(el("b", "", val)); s.appendChild(el("span", "mut", label)); return s; }
 
   function drawDash() {
-    var s = stats(per.a, per.n), i, segs = [["اليوم", 0, 1], ["امبارح", 1, 1], ["7 أيام", 0, 7], ["30 يوم", 0, 30]];
-    var name = per.n > 1 ? "آخر " + (per.n === 7 ? "7 أيام" : "30 يوم") : dayName(per.a);
+    var s = stats(per.a, per.n), i, segs = [["اليوم", 0, 1], ["أمس", 1, 1], ["7 أيام", 0, 7], ["30 يوماً", 0, 30]];
+    var name = per.n > 1 ? "آخر " + (per.n === 7 ? "7 أيام" : "30 يوماً") : dayName(per.a);
     $("seg").innerHTML = "";
     for (i = 0; i < segs.length; i++) (function (g) {
       var sp = el("span"), on = g[1] === per.a && g[2] === per.n, b = btn(on ? "on" : "", g[0], function () { setPer(g[1], g[2]); });
       b.setAttribute("aria-pressed", on ? "true" : "false"); sp.appendChild(b); $("seg").appendChild(sp);
     })(segs[i]);
 
-    text($("htitle"), "توصّل " + name); text($("hnum"), loaded ? s.ok : "…");
+    text($("htitle"), "تم توصيل: " + name); text($("hnum"), loaded ? s.ok : "…");
     var cmp = "";
-    if (per.n === 7) cmp = "الأسبوع اللي قبله: " + count(stats(7, 7).ok);
-    else if (per.n === 1 && per.a < 30) cmp = (per.a === 0 ? "امبارح: " : "اليوم اللي قبله: ") + count(stats(per.a + 1, 1).ok);
+    if (per.n === 7) cmp = "الأسبوع السابق: " + count(stats(7, 7).ok);
+    else if (per.n === 1 && per.a < 30) cmp = (per.a === 0 ? "أمس: " : "اليوم السابق: ") + count(stats(per.a + 1, 1).ok);
     text($("hcmp"), cmp);
     var k = $("kpi"); k.innerHTML = "";
     k.appendChild(kpi("دخل التوصيل", Math.round(s.ok * price * 100) / 100 + " دينار"));
     k.appendChild(kpi("متوسط وقت الطلب", s.ok ? mins(Math.round(s.time / s.ok / 6e4)) : "-"));
-    k.appendChild(kpi("طلبات إجت", s.got)); k.appendChild(kpi("طلبات انلغت", s.no));
+    k.appendChild(kpi("طلبات واردة", s.got)); k.appendChild(kpi("طلبات ملغاة", s.no));
 
     var vals = [], max = 0, best = -1, B = $("bars"), D = $("days"); B.innerHTML = ""; D.innerHTML = "";
     for (i = 13; i >= 0; i--) { var n = stats(i, 1).ok; vals.push([i, n]); if (n > max) { max = n; best = i; } }
@@ -275,24 +275,24 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     var sh = [], q, S = $("shops"); S.innerHTML = "";
     for (q in s.shops) if (s.shops.hasOwnProperty(q)) sh.push([q.slice(1), s.shops[q]]);
     sh.sort(function (x, y) { return y[1] - x[1]; });
-    if (!sh.length) S.appendChild(el("p", "mut", "ما في توصيلات بهالفترة."));
+    if (!sh.length) S.appendChild(el("p", "mut", "لا توجد توصيلات في هذه الفترة."));
     for (i = 0; i < sh.length && i < 5; i++) {
       var w = el("div", "shop"), tr = el("div"), f = el("i"); w.appendChild(el("b", "", sh[i][1])); w.appendChild(document.createTextNode(sh[i][0]));
       f.style.width = sh[i][1] / sh[0][1] * 100 + "%"; tr.appendChild(f); w.appendChild(tr); S.appendChild(w);
     }
 
     var L = $("log"), lim = all ? s.list.length : 20; L.innerHTML = ""; text($("ltitle"), "طلبات " + name);
-    if (!s.list.length) L.appendChild(el("p", "mut", "ما في طلبات بهالفترة."));
+    if (!s.list.length) L.appendChild(el("p", "mut", "لا توجد طلبات في هذه الفترة."));
     for (i = 0; i < s.list.length && i < lim; i++) (function (o) {
       var d = el("div", "item"), t = o.c || o.t;
-      d.appendChild(el("span", "st" + (o.s === NO ? " x" : o.s === NEW ? " n" : ""), o.s === NEW ? "باقي" : o.s));
+      d.appendChild(el("span", "st" + (o.s === NO ? " x" : o.s === NEW ? " n" : ""), o.s === NEW ? "متبقٍّ" : o.s === NO ? "ملغى" : o.s));
       d.appendChild(el("b", "", o.what));
       d.appendChild(el("p", "mut", o.from + " ← " + (o.addr || "حسب الخريطة")));
-      d.appendChild(el("p", "mut", (per.n > 1 ? dayName(dayNo(now()) - dayNo(t)) + "، " : "") + clock(t) + (o.s === OK ? "، أخذ " + mins(Math.max(0, Math.round((o.c - o.t) / 6e4))) : "")));
-      if (o.s !== NEW && dayNo(t) === dayNo(now())) d.appendChild(btn("link", "رجّعه للطلبات الباقية", function () { setState(o, NEW); }));
+      d.appendChild(el("p", "mut", (per.n > 1 ? dayName(dayNo(now()) - dayNo(t)) + "، " : "") + clock(t) + (o.s === OK ? "، استغرق " + mins(Math.max(0, Math.round((o.c - o.t) / 6e4))) : "")));
+      if (o.s !== NEW && dayNo(t) === dayNo(now())) d.appendChild(btn("link", "إعادته إلى الطلبات المتبقية", function () { setState(o, NEW); }));
       L.appendChild(d);
     })(s.list[i]);
-    if (s.list.length > lim) L.appendChild(btn("", "اعرض الكل (" + s.list.length + ")", function () { all = true; drawDash(); }));
+    if (s.list.length > lim) L.appendChild(btn("", "عرض الكل (" + s.list.length + ")", function () { all = true; drawDash(); }));
   }
 
   function draw() { drawOrders(); drawDash(); }
@@ -301,7 +301,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   $("n0").onclick = function () { go(0); };
   $("n1").onclick = function () { go(1); };
   $("login").onsubmit = function () { key = $("code").value.replace(/\s/g, ""); if (key) { err(""); location.hash = key; start(); } return false; };
-  if (!url) { err("لسا ما انحط رابط الجدول بملف config.js"); return; }
+  if (!url) { err("لم يُضف رابط الجدول في ملف config.js"); return; }
   if (key) start(); else login("");
   setInterval(function () { if (!document.hidden) refresh(); }, 30000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
