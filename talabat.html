@@ -201,6 +201,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   function link(p, label, href) { var s = el("span"), a = el("a", "btn", label); a.href = href; s.appendChild(a); p.appendChild(s); }
   function card(o) {
     var c = el("div", "card"), min = Math.max(0, Math.floor((now() - o.t) / 6e4));
+    if (o.n) c.appendChild(el("p", "mut", "طلب رقم " + o.n));
     c.appendChild(el("p", "what", o.what));
     c.appendChild(el("p", "line", "من: " + o.from));
     if (o.from.indexOf(" + ") > 0) c.appendChild(el("p", "line", "أجرة التوصيل: " + fee(o) + " دينار"));
@@ -208,7 +209,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     c.appendChild(el("p", "mut" + (min >= 45 ? " late" : ""), min < 1 ? "وصل الآن" : min < 1440 ? "منذ " + mins(min) : "منذ " + dayName(dayNo(now()) - dayNo(o.t))));
     var r = el("div", "row " + (o.map ? "w3" : "w2"));
     link(r, "اتصل", "tel:" + o.phone);
-    link(r, "واتساب", "https://wa.me/962" + o.phone.slice(1) + "?text=" + encodeURIComponent("تم استلام طلبك: " + o.what));
+    link(r, "واتساب", "https://wa.me/962" + o.phone.slice(1) + "?text=" + encodeURIComponent("تم استلام طلبك" + (o.n ? " رقم " + o.n : "") + ":\n" + o.what));
     if (o.map) link(r, "الخريطة", "https://maps.google.com/?q=" + o.map);
     c.appendChild(r);
     c.appendChild(btn("done", "تم التوصيل", function () { setState(o, OK); }));
@@ -289,7 +290,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     for (i = 0; i < s.list.length && i < lim; i++) (function (o) {
       var d = el("div", "item"), t = o.c || o.t;
       d.appendChild(el("span", "st" + (o.s === NO ? " x" : o.s === NEW ? " n" : ""), o.s === NEW ? "متبقٍّ" : o.s === NO ? "ملغى" : o.s));
-      d.appendChild(el("b", "", o.what));
+      d.appendChild(el("b", "", (o.n ? o.n + ". " : "") + o.what));
       d.appendChild(el("p", "mut", o.from + " ← " + (o.addr || "حسب الخريطة")));
       d.appendChild(el("p", "mut", (per.n > 1 ? dayName(dayNo(now()) - dayNo(t)) + "، " : "") + clock(t) + (o.s === OK ? "، استغرق " + mins(Math.max(0, Math.round((o.c - o.t) / 6e4))) : "")));
       if (o.s !== NEW && dayNo(t) === dayNo(now())) d.appendChild(btn("link", "إعادته إلى الطلبات المتبقية", function () { setState(o, NEW); }));

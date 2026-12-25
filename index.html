@@ -159,11 +159,11 @@ a.send { color: #fff; }
   </form>
 
   <div id="done" class="card done hide">
-    <h2>بقيت خطوة واحدة</h2>
-    <p>اضغط زر الإرسال داخل واتساب، وانتظر رد المندوب.</p>
+    <h2 id="donet">بقيت خطوة واحدة</h2>
+    <div id="doneb"><p>اضغط زر الإرسال داخل واتساب، وانتظر رد المندوب.</p>
     <a id="again" class="big send">افتح واتساب مرة أخرى</a>
     <a id="call2" class="big gap"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.500 2a12 12 0 0 0 5.500 5.500l2-2.500 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>اتصل بنا</a>
-    <button type="button" id="new" class="link gap">طلب جديد</button>
+    <button type="button" id="new" class="link gap">طلب جديد</button></div>
   </div>
 </div>
 
@@ -229,6 +229,41 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     if (f) show("e-from", false);
     if (a) show("e-addr", false);
     if (p) show("e-phone", false);
+    if (w && f && a && p) askNumber();
+  }
+
+  /* رقم الطلب: نحجزه من الجدول عند اكتمال البيانات، ليكون جاهزاً عند الإرسال */
+  var no = 0, asking = false, waiting = null;
+  try { no = Number(localStorage.getItem("aa_no")) || 0; } catch (e) {}
+  function askNumber() {
+    if (no || asking || !cfg.sheet) return;
+    asking = true;
+    var x = new XMLHttpRequest(), fin = false;
+    function end() {
+      if (fin) return;
+      fin = true; asking = false;
+      try { var r = JSON.parse(x.responseText); if (r.ok && r.n) { no = r.n; localStorage.setItem("aa_no", no); } } catch (e) {}
+      if (waiting) { var f = waiting; waiting = null; f(); }
+    }
+    try {
+      x.open("POST", cfg.sheet); x.timeout = 12000;
+      x.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
+      x.onload = x.onerror = x.ontimeout = end;
+      x.send('{"a":"num"}');
+    } catch (e) { end(); }
+  }
+  // ينتظر الرقم 6 ثوانٍ على الأكثر، ثم يُرسل الطلب بدونه
+  function withNumber(cb) {
+    var done = false;
+    function go() {
+      if (done) return;
+      done = true; waiting = null;
+      var n = no; no = 0; try { localStorage.removeItem("aa_no"); } catch (e) {}
+      cb(n);
+    }
+    askNumber();
+    if (no || !asking) { go(); return; }
+    waiting = go; setTimeout(go, 6000);
   }
 
   function btn(label, fn, cls) {
@@ -416,20 +451,30 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     mem = { phone: phone, addr: addr };
     save(mem);
 
-    var msg = "*طلب توصيل جديد*\n\n*من:* " + names.join("\n*ومن:* ") + "\n*الطلب:* " + what;
-    if (addr) msg += "\n*إلى:* " + addr;
-    if (spot) msg += "\n*الموقع:* https://maps.google.com/?q=" + spot[0] + "," + spot[1];
-    msg += "\n*الهاتف:* " + local(phone);
+    show("order", false); show("done", true); window.scrollTo(0, 0);
+    text($("donet"), "جارٍ تجهيز طلبك..."); show("doneb", false);
+    withNumber(function (no) { finish(no, names, what, addr, phone); });
+    return false;
+  };
 
-    msg += "\n*أجرة التوصيل:* " + money(fee(names.length));
+  function finish(no, names, what, addr, phone) {
+    // أقسام الرسالة، بينها سطر فارغ
+    var from = names.join(" + "), m = [no ? "طلب رقم " + no : "طلب جديد"], list = names;
+    if (names.length > 1) { list = []; for (var k = 0; k < names.length; k++) list.push((k + 1) + ". " + names[k]); }
+    m.push("من:\n" + list.join("\n"));
+    m.push("تفاصيل الطلب:\n" + what);
+    if (addr) m.push("العنوان:\n" + addr);
+    if (spot) m.push("الموقع على الخريطة:\nhttps://maps.google.com/?q=" + spot[0] + "," + spot[1]);
+    m.push("الهاتف:\n" + local(phone));
+    m.push("أجرة التوصيل:\n" + money(fee(names.length)));
+    var msg = m.join("\n\n");
 
     waUrl = "https://wa.me/" + driver + "?text=" + encodeURIComponent(msg);
     $("again").href = waUrl;
-    show("order", false); show("done", true); window.scrollTo(0, 0);
-    record({ a: "new", id: new Date().getTime().toString(36) + Math.random().toString(36).slice(2, 10), what: what, from: from, addr: addr, map: spot ? spot.join(",") : "", phone: local(phone) });
+    text($("donet"), "بقيت خطوة واحدة"); show("doneb", true);
+    record({ a: "new", n: no, id: new Date().getTime().toString(36) + Math.random().toString(36).slice(2, 10), what: what, from: from, addr: addr, map: spot ? spot.join(",") : "", phone: local(phone) });
     setTimeout(function () { location.href = waUrl; }, cfg.sheet && !navigator.sendBeacon ? 700 : 0);
-    return false;
-  };
+  }
   $("new").onclick = function () { location.reload(); };
 })();
 </script>
