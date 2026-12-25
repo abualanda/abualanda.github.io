@@ -130,7 +130,9 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   function btn(cls, s, fn) { var b = el("button", cls, s); b.type = "button"; b.onclick = fn; return b; }
   function err(s) { text($("msg"), s || ""); show("msg", !!s); }
 
-  var cfg = typeof CONFIG === "object" ? CONFIG : {}, url = cfg.sheet || "", price = cfg.price || 1;
+  var cfg = typeof CONFIG === "object" ? CONFIG : {}, url = cfg.sheet || "", price = cfg.price || 1, extra = cfg.extra || 0;
+  function fee(o) { return price + extra * (o.from.split(" + ").length - 1); } // زيادة لكل مكان إضافي
+  
   var key = "", orders = [], raw = "", skew = 0, ver = 0, saving = 0, loaded = false, page = 0, all = false, toastT = 0;
   var per = { a: 0, n: 1 }; // الفترة: a كم يوم لورا بتخلص، n كم يوم طولها
   try { key = location.hash.slice(1) || localStorage.getItem("aa_key") || ""; } catch (e) { key = location.hash.slice(1); }
@@ -201,6 +203,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     var c = el("div", "card"), min = Math.max(0, Math.floor((now() - o.t) / 6e4));
     c.appendChild(el("p", "what", o.what));
     c.appendChild(el("p", "line", "من: " + o.from));
+    if (o.from.indexOf(" + ") > 0) c.appendChild(el("p", "line", "أجرة التوصيل: " + fee(o) + " دينار"));
     c.appendChild(el("p", "line", "إلى: " + (o.addr || "حسب الخريطة")));
     c.appendChild(el("p", "mut" + (min >= 45 ? " late" : ""), min < 1 ? "وصل الآن" : min < 1440 ? "منذ " + mins(min) : "منذ " + dayName(dayNo(now()) - dayNo(o.t))));
     var r = el("div", "row " + (o.map ? "w3" : "w2"));
@@ -224,11 +227,11 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
 
   /* ---------- الداشبورد ---------- */
   function stats(a, n) {
-    var last = dayNo(now()) - a, first = last - n + 1, r = { got: 0, ok: 0, no: 0, time: 0, shops: {}, list: [] };
+    var last = dayNo(now()) - a, first = last - n + 1, r = { got: 0, ok: 0, sum: 0, no: 0, time: 0, shops: {}, list: [] };
     for (var i = 0; i < orders.length; i++) {
       var o = orders[i], d = dayNo(o.t), c = o.c ? dayNo(o.c) : -1, got = d >= first && d <= last, end = c >= first && c <= last;
       if (got) r.got++;
-      if (end && o.s === OK) { r.ok++; r.time += Math.max(0, o.c - o.t); var f = o.from.split(" + "); for (var j = 0; j < f.length; j++) r.shops["$" + f[j]] = (r.shops["$" + f[j]] || 0) + 1; }
+      if (end && o.s === OK) { r.ok++; r.sum += fee(o); r.time += Math.max(0, o.c - o.t); var f = o.from.split(" + "); for (var j = 0; j < f.length; j++) r.shops["$" + f[j]] = (r.shops["$" + f[j]] || 0) + 1; }
       if (end && o.s === NO) r.no++;
       if (end || (got && o.s === NEW)) r.list.push(o);
     }
@@ -253,7 +256,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     else if (per.n === 1 && per.a < 30) cmp = (per.a === 0 ? "أمس: " : "اليوم السابق: ") + count(stats(per.a + 1, 1).ok);
     text($("hcmp"), cmp);
     var k = $("kpi"); k.innerHTML = "";
-    k.appendChild(kpi("دخل التوصيل", Math.round(s.ok * price * 100) / 100 + " دينار"));
+    k.appendChild(kpi("دخل التوصيل", Math.round(s.sum * 100) / 100 + " دينار"));
     k.appendChild(kpi("متوسط وقت الطلب", s.ok ? mins(Math.round(s.time / s.ok / 6e4)) : "-"));
     k.appendChild(kpi("طلبات واردة", s.got)); k.appendChild(kpi("طلبات ملغاة", s.no));
 

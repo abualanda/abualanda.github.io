@@ -66,6 +66,9 @@ button:focus:not(:focus-visible), .btn:focus:not(:focus-visible) { outline: none
 .place { background: #fff6d9; border: 2px solid #ffc629; border-radius: 14px; padding: 9px 14px; margin-bottom: 8px; font-size: 20px; font-weight: 600; min-height: 52px; word-wrap: break-word; }
 .place button { float: left; width: 44px; height: 44px; margin: -6px 8px -6px -8px; border: 0; background: none; padding: 10px; }
 .place svg { display: block; }
+.fee { font-weight: 400; white-space: nowrap; }
+.total { text-align: center; font-size: 19px; margin: 0 0 8px; }
+.total b { font-weight: 700; }
 .more { min-height: 50px; font-size: 19px; border-style: dashed; padding: 8px; }
 .chips .on { background: #1d2b45; border-color: #1d2b45; color: #fff; }
 .gap { margin-top: 10px; }
@@ -110,7 +113,7 @@ a.send { color: #fff; }
     <div class="card" id="c-from">
       <div class="q"><span class="n"><b>1</b><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span>من أين؟</div>
       <div id="places"></div>
-      <button type="button" id="more" class="big more hide">إضافة مكان آخر</button>
+      <button type="button" id="more" class="big more hide">إضافة مكان آخر <span class="fee">+ <span id="extra"></span></span></button>
       <div id="picker">
         <div class="tiles side" id="cats"></div>
         <input id="from" type="text" maxlength="38" autocomplete="off" aria-label="اسم المحل" placeholder="أو اكتب اسم المحل">
@@ -144,7 +147,7 @@ a.send { color: #fff; }
       </div>
     </div>
 
-    <div class="bar"><button type="submit" class="big send"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l7 3 3 7zM21 4l-11 10"/></svg>أرسل الطلب</button></div>
+    <div class="bar"><p class="total">أجرة التوصيل: <b id="total"></b></p><button type="submit" class="big send"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l7 3 3 7zM21 4l-11 10"/></svg>أرسل الطلب</button></div>
     <a id="call1" class="big"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.500 2a12 12 0 0 0 5.500 5.500l2-2.500 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>لا ترغب في الكتابة؟ اتصل بنا الآن</a>
   </form>
 
@@ -227,6 +230,12 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     return b;
   }
 
+  /* الأجرة: دينار للمكان الأول، وزيادة لكل مكان إضافي */
+  var price = cfg.price || 1, extra = cfg.extra || 0;
+  function money(v) { return v === 0.5 ? "نصف دينار" : v === 1 ? "دينار واحد" : v === 1.5 ? "دينار ونصف" : v === 2 ? "ديناران" : v + " دينار"; }
+  function fee(n) { return price + extra * Math.max(0, n - 1); }
+  text($("extra"), money(extra));
+
   /* الأماكن: كل مكان {n: الاسم، c: رقم النوع أو -1} */
   function drawPlaces() {
     var P = $("places"), i; P.innerHTML = "";
@@ -238,6 +247,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     })(i);
     show("picker", adding); show("more", !adding && places.length < MAX); show("cancel", adding && places.length > 0);
     $("what").placeholder = places.length > 1 ? "اكتب ما تريده من كل مكان" : "اكتب ما تريده هنا";
+    text($("total"), money(fee(places.length)));
     drawItems(); check();
   }
   function addPlace(n, c) {
@@ -375,6 +385,8 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     if (addr) msg += "\n*إلى:* " + addr;
     if (spot) msg += "\n*الموقع:* https://maps.google.com/?q=" + spot[0] + "," + spot[1];
     msg += "\n*الهاتف:* " + local(phone);
+
+    msg += "\n*أجرة التوصيل:* " + money(fee(names.length));
 
     waUrl = "https://wa.me/" + driver + "?text=" + encodeURIComponent(msg);
     $("again").href = waUrl;
