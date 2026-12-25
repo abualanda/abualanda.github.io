@@ -60,11 +60,12 @@ button:focus:not(:focus-visible), .btn:focus:not(:focus-visible) { outline: none
 .find { float: left; min-height: 44px; margin: -5px 0 0; padding: 5px 14px; border: 2px solid #1d2b45; border-radius: 22px; background: #fff; font-size: 18px; font-weight: 700; line-height: 1.6; }
 .q:after { content: ""; display: table; clear: both; }
 .find svg { vertical-align: -5px; margin-left: 6px; }
-.find.on { background: #1d2b45; color: #fff; }
 .sbox { position: relative; }
 .sbox svg { position: absolute; right: 14px; top: 17px; color: #5f6c82; }
 .sbox input { padding-right: 46px; }
 .list { max-height: 246px; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; border: 2px solid #d5dce7; border-radius: 14px; }
+.hits { position: absolute; top: 100%; left: 0; right: 0; z-index: 9; margin-top: 4px; background: #fff; border-color: #1d2b45; -webkit-box-shadow: 0 10px 24px rgba(29,43,69,.22); box-shadow: 0 10px 24px rgba(29,43,69,.22); }
+.hits .add { position: -webkit-sticky; position: sticky; bottom: 0; }
 .list button { display: block; width: 100%; min-height: 52px; padding: 9px 14px; border: 0; border-bottom: 1px solid #e3e8f0; background: #fff; font-size: 19px; line-height: 1.5; text-align: right; }
 .list button:last-child { border-bottom: 0; }
 .list button:active { background: #ffc629; }
@@ -122,10 +123,10 @@ a.send { color: #fff; }
     <div class="card" id="c-from">
       <div class="q"><span class="n"><b>1</b><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span>من أين؟<button type="button" id="find" class="find"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><span id="findtxt">بحث</span></button></div>
       <div id="places"></div>
-      <button type="button" id="more" class="big more hide">إضافة مكان آخر <span class="fee">+ <span id="extra"></span></span></button>
+      <button type="button" id="more" class="big more hide">إضافة طلب آخر <span class="fee">+ <span id="extra"></span></span></button>
       <div id="picker">
         <div class="tiles side" id="cats"></div>
-        <div class="sbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input id="from" type="text" maxlength="38" autocomplete="off" aria-label="ابحث عن محل أو اكتب اسمه" placeholder="ابحث أو اكتب اسم المحل"></div>
+        <div class="sbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input id="from" type="text" maxlength="38" autocomplete="off" aria-label="ابحث عن محل أو اكتب اسمه" placeholder="ابحث أو اكتب اسم المحل"><div class="list hits hide" id="hits"></div></div>
         <div class="list hide" id="shops"></div>
         <button type="button" id="cancel" class="link hide">إغلاق</button>
       </div>
@@ -157,7 +158,7 @@ a.send { color: #fff; }
       </div>
     </div>
 
-    <div class="bar"><p class="total">أجرة التوصيل: <b id="total"></b></p><div id="offline" class="msg err hide" role="alert" style="margin:0 0 8px">لا يوجد اتصال بالإنترنت. طلبك محفوظ هنا، فحاول مرة أخرى بعد قليل.</div><button type="submit" class="big send"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l7 3 3 7zM21 4l-11 10"/></svg>أرسل الطلب</button></div>
+    <div class="bar" id="bar"><p class="total">أجرة التوصيل: <b id="total"></b></p><div id="offline" class="msg err hide" role="alert" style="margin:0 0 8px">لا يوجد اتصال بالإنترنت. طلبك محفوظ هنا، فحاول مرة أخرى بعد قليل.</div><button type="submit" class="big send"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l7 3 3 7zM21 4l-11 10"/></svg>أرسل الطلب</button></div>
     <a id="call1" class="big"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.500 2a12 12 0 0 0 5.500 5.500l2-2.500 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>لا ترغب في الكتابة؟ اتصل بنا الآن</a>
   </form>
 
@@ -174,26 +175,38 @@ a.send { color: #fff; }
 
 <script src="config.js"></script>
 <script>
-/* المحلات: عدّل هنا. الترتيب: الاسم، الأيقونة، المحلات، ثلاثة اقتراحات */
+/* المحلات: عدّل هنا. الترتيب: الاسم، الأيقونة، ما يظهر في القائمة (15 كحد أقصى)، ثلاثة اقتراحات، وما يظهر في البحث فقط */
 var SHOPS = [
   ["مخبز", '<path d="M5 14c-2-6 4-9 11-9s13 3 11 9v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M12 12v5M17 12v5M22 12v5"/>',
-    ["مخابز أنوار مكة - أبو علندا", "أفران رمانة", "أفران شمسين", "مخابز أنوار مكة - الرقيم", "أفران الكعكة الذهبية", "مخبز أبو رشيد الهندي", "مخابز فؤاد الحديثة", "فرن الياس", "مخبز ثغر الأردن"], ["خبز", "كعك", "مناقيش"]],
+    ["مخابز أنوار مكة - أبو علندا", "أفران رمانة", "أفران شمسين", "مخابز أنوار مكة - الرقيم", "أفران الكعكة الذهبية", "مخبز أبو رشيد الهندي", "مخابز فؤاد الحديثة", "فرن الياس", "مخبز ثغر الأردن", "معجنات جدتي", "معجنات ذهب", "معجنات النعمان"], ["خبز", "كعك", "مناقيش"],
+    []],
   ["مطعم", '<path d="M5 14c0-6 5-9 11-9s11 3 11 9z"/><path d="M4 19h24M6 24h20c0 2-1 3-3 3H9c-2 0-3-1-3-3z"/>',
-    ["شاورما الأصالة", "شاورما عربي إفرنجي", "سدر وفخارة", "مطاعم الفيحاء الشامية", "كرسبي تشكن", "بيتزا القيصر", "مطاعم فتون الشام", "صاج عمو شاورما", "شاورما الفارس ع الفحم", "سلطع برغر", "فاميلي بروستد", "بيتزا افتح يا سمسم", "مطعم حمادة", "ملحمة وزرب ربوع أبو علندا", "مطعم ومشاوي موسى نصر", "المنقل تشكن تكا", "مطعم باسم للمشاوي التركية", "شاورما سما الخريف", "مطعم أحمد توتنجي", "مطعم ساعة صفا", "مطعم الثلجي سناك", "جرة ونار - حمص وفلافل", "مطعم القادري", "فلافل عمو أبو عمر", "مطاعم ملهم", "مطعم طريق النخيل", "مشاوي ومعجنات سما الشرق", "مطعم وملحمة ومشاوي أنس", "مطعم الطبق الذهبي - يمني", "مطعم أبو مالك", "مطعم إطلالة شرق عمان", "مطعم قصر الزرب", "مطعم ومعجنات أمية", "مطعم منقوشة ع الحارك", "مطعم زهرة العز", "مطعم تراث", "مطعم مسك الشام", "جرة وصحن", "كوكتيل نبيل وبراء", "مطعم ريزا التركي", "شاورما وسناك الفنان", "مطاعم الكتكوت"], ["شاورما", "بطاطا", "مشروب غازي"]],
+    ["شاورما الأصالة", "شاورما عربي إفرنجي", "سدر وفخارة", "مطاعم الفيحاء الشامية", "كرسبي تشكن", "بيتزا القيصر", "مطاعم فتون الشام", "صاج عمو شاورما", "شاورما الفارس ع الفحم", "سلطع برغر", "فاميلي بروستد", "بيتزا افتح يا سمسم", "مطعم حمادة", "ملحمة وزرب ربوع أبو علندا", "مطعم ومشاوي موسى نصر"], ["شاورما", "بطاطا", "مشروب غازي"],
+    ["المنقل تشكن تكا", "مطعم باسم للمشاوي التركية", "شاورما سما الخريف", "مطعم أحمد توتنجي", "مطعم ساعة صفا", "مطعم الثلجي سناك", "جرة ونار - حمص وفلافل", "مطعم القادري", "فلافل عمو أبو عمر", "مطاعم ملهم", "مطعم طريق النخيل", "مشاوي ومعجنات سما الشرق", "مطعم وملحمة ومشاوي أنس", "مطعم الطبق الذهبي - يمني", "مطعم أبو مالك", "مطعم إطلالة شرق عمان", "مطعم قصر الزرب", "مطعم ومعجنات أمية", "مطعم منقوشة ع الحارك", "مطعم زهرة العز", "مطعم تراث", "مطعم مسك الشام", "جرة وصحن", "كوكتيل نبيل وبراء", "مطعم ريزا التركي", "شاورما وسناك الفنان", "مطاعم الكتكوت", "شاورما جوانا", "شاورما زم كان", "مطعم كعك وبيض وشغلات ثانية", "البركة بروستد", "برجر وصندوق السعادة", "Pizza Bank", "SRT برغر وسناكس", "Snacks N Burger", "DOGBOX", "جريل ميت", "فلافل عيسى", "فلافل عمر", "مطعم فلافيلو", "مطعم حمص فلافل وزنجر", "ركن السندويشات", "مطعم الساندويشات الساخنة", "مطعم سمير الصادق", "مطعم اليزيد", "مطعم الزغير", "مطعم كرم الأجاويد", "مطعم فروج ومعجنات الفيحاء الشامية", "مطعم أبو زيد النوفل", "مطعم فادي جابر", "مطعم سعدو", "الغزاوي للمناسف", "عفرا أبو علندا", "كفتيريا ريم", "كفتيريا أبو كريمة", "توت وبطيخ للعصائر والكوكتيل", "مرطبات السعيد", "أناناس وكيوي", "الأكل الصحي"]],
   ["تسوّق", '<path d="M4 12h24l-3 14a2 2 0 0 1-2 1H9a2 2 0 0 1-2-1z"/><path d="M10 12l5-8M22 12l-5-8M13 17v5M19 17v5"/>',
-    ["هايبر ماكس (كارفور سابقاً)", "أسواق السلطان", "أسواق شمس الضفتين", "سوبرماركت الشروق", "أسواق أبو حسين", "العقاد للمواد الغذائية", "سوبرماركت الرماحي", "أسواق قوت العائلة", "عمران مول", "أسواق ستي زينب", "سوبرماركت الريان", "سوبرماركت محرقة الأسعار", "سوبرماركت الجوهرة", "سوبرماركت واحة جنين", "سوبرماركت البركة", "سوبرماركت ناصر", "سوبرماركت روعة الياقوت", "موفق القيسي للخضار والفواكه", "سوبرماركت محمد دعنا", "سوبرماركت محمد نعيم زياد", "جيران للخضار والفواكه", "سوبرماركت أنس", "خيرات أبو علندا للخضار", "أسواق دغمش للخضار والدواجن", "سوبرماركت ربوع المالحة", "سوبرماركت ليث الصوص", "سوبرماركت أنس التميمي", "سوبرماركت ريم ورنا", "سوبرماركت سوبر فريش", "سوبرماركت أبو علندا 2", "سوبرماركت ريحانة", "سوبرماركت الكوثر", "سوبرماركت الرضوان", "سوبرماركت جبل الياسمين", "سوبرماركت أحمد القيسي"], ["حليب", "بيض", "ماء"]],
+    ["هايبر ماكس (كارفور سابقاً)", "أسواق السلطان", "أسواق شمس الضفتين", "أسواق أبو حسين", "سوبرماركت الشروق", "عمران مول", "أسواق ستي زينب", "أسواق قوت العائلة", "العقاد للمواد الغذائية", "سوبرماركت الرماحي", "سوبرماركت الريان"], ["حليب", "بيض", "ماء"],
+    ["موفق القيسي للخضار والفواكه", "جيران للخضار والفواكه", "خيرات أبو علندا للخضار والفواكه", "أسواق دغمش للخضار والدواجن", "معرض عمار العواودة للخضار والفواكه"]],
   ["محمص", '<path d="M16 5c6 0 10 5 10 11s-4 11-10 11S6 22 6 16 10 5 16 5z"/><path d="M18 6c-5 4 1 7-2 11s1 6-1 9"/>',
-    ["محامص محمد زياد", "محامص كابولي", "محمص القيسي", "محامص بن الربيع", "محامص فخر الدين", "محامص باب مكة", "محامص الورد الجوري", "محامص الضياء"], ["قهوة", "مكسرات", "بزر"]],
+    ["محامص محمد زياد", "محامص كابولي", "محمص القيسي", "محامص بن الربيع", "محامص فخر الدين", "محامص باب مكة", "محامص الورد الجوري", "محامص الضياء"], ["قهوة", "مكسرات", "بزر"],
+    ["محمص أنوار القدس", "محمص محمد نبيل", "محمص الأصالة", "محمص علاء الدين", "محمص باليرمو الربيع", "بن الربيع عطارة وبهارات", "العيساوي للعطارة", "بيت البن البرازيلي"]],
   ["صيدلية", '<rect x="4" y="4" width="24" height="24" rx="7"/><path d="M16 10v12M10 16h12"/>',
-    ["دراغ سنتر - فرع 1", "دراغ سنتر - فرع 2", "صيدلية الجلاد", "صيدلية الحدرب", "صيدلية العراقة - إسكان الكهرباء", "صيدلية أبو علندا", "صيدلية ناجي", "صيدلية الرقيم", "صيدلية زيد ومراد", "صيدلية غادة عوض", "صيدلية الأرض المباركة", "صيدلية العراقة", "صيدلية الميدان", "صيدلية رينيوم", "صيدلية ابن سينا", "صيدلية ربوع أبو علندا", "صيدلية الودق", "صيدلية نبض أبو علندا", "صيدلية تلاع النجار", "صيدلية كفاح", "صيدلية بسمة الحنيطي", "صيدلية قمر الشفاء", "صيدلية راتب", "صيدلية لين ولمى", "صيدلية بونساي", "صيدلية روح الإبداع", "صيدلية ملك وزاهي", "صيدلية ماهر صقر", "صيدلية ديما القهيوي", "صيدلية نمط الحياة", "صيدلية الشاويش"], ["حفاضات", "شامبو", "معجون أسنان"]],
+    ["دراغ سنتر - فرع 1", "دراغ سنتر - فرع 2", "صيدلية الجلاد", "صيدلية الحدرب", "صيدلية العراقة - إسكان الكهرباء", "صيدلية أبو علندا", "صيدلية ناجي", "صيدلية الرقيم", "صيدلية زيد ومراد", "صيدلية غادة عوض", "صيدلية الأرض المباركة", "صيدلية العراقة", "صيدلية الميدان", "صيدلية رينيوم", "صيدلية ابن سينا"], ["حفاضات", "شامبو", "معجون أسنان"],
+    ["صيدلية ربوع أبو علندا", "صيدلية الودق", "صيدلية نبض أبو علندا", "صيدلية تلاع النجار", "صيدلية كفاح", "صيدلية بسمة الحنيطي", "صيدلية قمر الشفاء", "صيدلية راتب", "صيدلية لين ولمى", "صيدلية بونساي", "صيدلية روح الإبداع", "صيدلية ملك وزاهي", "صيدلية ماهر صقر", "صيدلية ديما القهيوي", "صيدلية نمط الحياة", "صيدلية الشاويش"]],
   ["حلويات", '<path d="M5 27h22V17H5z"/><path d="M5 21c4 3 7-2 11 0s7 3 11 0M16 17v-6M16 7v1"/>',
-    ["حلويات أفاميا الشام", "حلويات الرضوان الشامية", "ليتشي كيك", "حلويات حبيبة", "كنافة أبراج الأقصى", "عساني كيك", "نصف القمر كيك", "حلويات بنت الأصل", "حلويات تاج الشام", "توب كيك", "حلويات عربي الأصيل", "حلويات شهريار"], ["كنافة", "كيك", "بقلاوة"]],
+    ["حلويات أفاميا الشام", "حلويات الرضوان الشامية", "ليتشي كيك", "حلويات حبيبة", "كنافة أبراج الأقصى", "عساني كيك", "نصف القمر كيك", "حلويات بنت الأصل", "حلويات تاج الشام", "توب كيك", "حلويات عربي الأصيل", "حلويات شهريار"], ["كنافة", "كيك", "بقلاوة"],
+    ["قشطة أبو خالد", "بلانت دونتس", "دايموند كيك", "ماجنوار كيك", "معمل حلويات أبو شامة", "معرض الكرم للحلويات"]],
   ["لحوم", '<path d="M8 8c5-5 14-3 17 3s0 12-5 13c-4 1-5-3-9-3s-7-1-7-5 1-5 4-8z"/><circle cx="17" cy="12" r="3"/>',
-    ["مركز البيك للحوم والدواجن", "ملحمة ربوع أبو علندا", "ملحمة أنس", "أسواق دغمش للدواجن", "ملحمة الأصدقاء المتميزون"], ["دجاج", "لحم مفروم", "كباب"]],
+    ["مركز البيك للحوم والدواجن", "ملحمة ربوع أبو علندا", "ملحمة أنوار الشهباء", "ملحمة إطلالة أبو علندا", "ملحمة الأصدقاء المتميزون", "ملحمة باب النهر للحوم البلدية", "ملحمة الربوة الخضراء", "ملحمة أم النعام", "ملحمة أنس", "ملحمة أبو وديع", "دواجن العز", "دواجن ومجمدات عمر داود", "مركز أبو زينة للحوم والدواجن والأسماك"], ["دجاج", "لحم مفروم", "كباب"],
+    ["ملحمة ومطعم أبو راكان", "ملحمة أهالي أبو علندا", "ملحمة شهد الخليل", "ملحمة تل الهوى", "ملحمة اللؤلؤة الذهبية", "ملحمة النواعير", "ملحمة تيم وبراء", "ملحمة ريحان الشام", "ملحمة حسين البنا", "ملحمة الشام", "ملحمة رحيم", "ملحمة أبو صالح", "ملحمة أبو إصبع", "ملحمة دار اللحوم الأردنية"]],
+  ["منظفات", '<path d="M12 11h8l3 5v10a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V16z"/><path d="M13 11V5h9M22 5v3M13 20h6"/>',
+    ["مركز تويكس للمنظفات والورق الصحي", "مركز أبو ليث للمنظفات", "مركز عمار الصوي للمنظفات", "مؤسسة شعث للمنظفات والأدوات المنزلية", "الشنطي إخوان للمنظفات", "مركز الأقصى للمنظفات", "الأسمراني للمنظفات والورق الصحي", "الوتين للمنظفات", "السوبر للمنظفات", "سوبر كلين للمنظفات"], ["مناديل", "كلور", "سائل جلي"],
+    ["بيتك المميز للأدوات المنزلية", "مؤسسة الرفاعي للعطور والأدوات المنزلية"]],
   ["مكتبة", '<path d="M16 8c-3-2-7-3-12-2v18c5-1 9 0 12 2 3-2 7-3 12-2V6c-5-1-9 0-12 2zM16 8v18"/>',
-    ["مكتبة وليد القواسمي", "مكتبة البركة", "مكتبة المسرى"], ["دفتر", "أقلام", "تصوير أوراق"]],
+    ["مكتبة وليد القواسمي", "مكتبة البركة", "مكتبة المسرى", "مكتبة غيث وكريم", "مكتبة طارق العبادي", "مكتبة سامر وسيدرا", "مكتبة المناهل", "مكتبة مملكة الفرح", "مكتبة مواكب الرحمن", "مكتبة جميل للقرطاسية", "مكتبة مصطفى والزهراء", "مكتبة رباع"], ["دفتر", "أقلام", "تصوير أوراق"],
+    []],
   ["أخرى", '<path d="M20 6l6 6-14 14H6v-6zM17 9l6 6"/>',
-    [], []]
+    [], [],
+    ["مخيطة أبو علندا العسكرية (خياط)", "مخيطة العم أحمد (خياط)", "مخيطة شومان (خياط)", "مخيط دهب (خياط)", "هدايا غزل", "أزهار مريم"]]
 ];
 var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
 
@@ -297,7 +310,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
       x.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1d2b45" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
       d.appendChild(x); d.appendChild(document.createTextNode(places[i].n)); P.appendChild(d);
     })(i);
-    show("picker", adding); show("more", !adding && places.length < MAX); show("cancel", adding && places.length > 0 && !finding); show("find", places.length < MAX);
+    show("picker", adding); show("more", !adding && places.length < MAX); show("cancel", adding && places.length > 0); show("find", places.length < MAX);
     $("what").placeholder = places.length > 1 ? "اكتب ما تريده من كل مكان" : "اكتب ما تريده هنا";
     text($("total"), money(fee(places.length)));
     drawItems(); check();
@@ -307,7 +320,8 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     n = trim(n).replace(/\s*\+\s*/g, " ");
     for (i = 0; i < places.length; i++) if (places[i].n === n) dup = true;
     if (n && !dup && places.length < MAX) places.push({ n: n, c: c });
-    adding = !places.length; $("from").value = ""; find(false); openCat(-1); drawPlaces();
+    adding = !places.length; $("from").value = ""; hideHits(); openCat(-1); drawPlaces();
+    $("from").blur(); reveal($("c-from"));
   }
   function removePlace(i) {
     var c = places[i].c, k, same = false, p, was;
@@ -323,14 +337,14 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   }
   // اسم مكتوب لم يُختر: إن طابق محلاً واحداً فقط فهو المقصود
   function addTyped() {
-    var q = trim($("from").value), i, k, lvl, hit = [];
+    var q = trim($("from").value), all, hit = [], i;
     if (!q) return;
-    for (lvl = 2; lvl > 0 && !hit.length; lvl--) for (i = 0; i < SHOPS.length; i++) for (k = 0; k < SHOPS[i][2].length; k++)
-      if (match(SHOPS[i][2][k], SHOPS[i][0], q) === lvl) hit.push([SHOPS[i][2][k], i]);
+    all = search(q);
+    for (i = 0; i < all.length; i++) if (all[i][2] === all[0][2]) hit.push(all[i]);
     if (hit.length === 1 && bone(q).length > 2) addPlace(hit[0][0], hit[0][1]); else addPlace(q, -1);
   }
   $("more").onclick = function () { adding = true; drawPlaces(); };
-  $("cancel").onclick = function () { adding = false; $("from").value = ""; find(false); openCat(-1); drawPlaces(); };
+  $("cancel").onclick = function () { adding = false; $("from").value = ""; hideHits(); openCat(-1); drawPlaces(); };
 
   /* القائمة: محلات النوع المختار، أو نتائج البحث عند الكتابة */
   var tiles = [];
@@ -351,31 +365,61 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     }
     return used ? 1 : 0;
   }
-  function drawList() {
-    var L = $("shops"), q = trim($("from").value), i, k, n = 0;
+  // كل الأسماء معاً للبحث: القوائم الظاهرة أولاً ثم البقية
+  var ALL = [];
+  (function () { for (var p = 2; p < 5; p += 2) for (var i = 0; i < SHOPS.length; i++) for (var k = 0; k < SHOPS[i][p].length; k++) ALL.push([SHOPS[i][p][k], i]); })();
+  function search(q) {
+    var out = [], lvl, i;
+    for (lvl = 2; lvl > 0; lvl--) for (i = 0; i < ALL.length; i++) if (match(ALL[i][0], SHOPS[ALL[i][1]][0], q) === lvl) out.push([ALL[i][0], ALL[i][1], lvl]);
+    return out;
+  }
+  function fill(L, rows, typed) {
     L.innerHTML = "";
-    function row(name, c) { n++; L.appendChild(btn(name, function () { addPlace(name, c); })); }
-    if (q) {
-      for (var lvl = 2; lvl > 0; lvl--) for (i = 0; i < SHOPS.length; i++) for (k = 0; k < SHOPS[i][2].length; k++)
-        if (match(SHOPS[i][2][k], SHOPS[i][0], q) === lvl) row(SHOPS[i][2][k], i);
-      L.appendChild(btn("إضافة «" + q + "» كما كُتب", function () { addPlace(q, -1); }, "add")); n++;
-    } else if (cat >= 0 && SHOPS[cat][2].length) {
-      row("أقرب " + (SHOPS[cat][0] === "تسوّق" ? "سوبرماركت" : SHOPS[cat][0] === "لحوم" ? "ملحمة" : SHOPS[cat][0] === "حلويات" ? "محل حلويات" : SHOPS[cat][0]), cat);
-      for (k = 0; k < SHOPS[cat][2].length; k++) row(SHOPS[cat][2][k], cat);
+    for (var i = 0; i < rows.length; i++) (function (x) { L.appendChild(btn(x[0], function () { addPlace(x[0], x[1]); })); })(rows[i]);
+    if (typed) L.appendChild(btn("إضافة «" + typed + "»", function () { addPlace(typed, -1); }, "add"));
+    show(L.id, rows.length > 0 || !!typed); L.scrollTop = 0;
+  }
+  // محلات النوع المختار، داخل الصفحة
+  function drawList() {
+    var rows = [], n, k;
+    if (cat >= 0 && SHOPS[cat][2].length) {
+      n = SHOPS[cat][0];
+      rows.push(["أقرب " + (n === "تسوّق" ? "سوبرماركت" : n === "لحوم" ? "ملحمة" : n === "حلويات" || n === "منظفات" ? "محل " + n : n), cat]);
+      for (k = 0; k < SHOPS[cat][2].length; k++) rows.push([SHOPS[cat][2][k], cat]);
     }
-    show("shops", n > 0); L.scrollTop = 0;
+    fill($("shops"), rows);
   }
-  /* وضع البحث: يخفي الأنواع ويفتح لوحة المفاتيح */
-  var finding = false;
-  function find(on) {
-    finding = on; show("cats", !on); $("find").className = "find" + (on ? " on" : ""); text($("findtxt"), on ? "إغلاق" : "بحث");
+  // نتائج البحث: قائمة منسدلة تحت الحقل، لا تحرّك ما حولها
+  function drawHits() {
+    var q = trim($("from").value), rows = q ? search(q).slice(0, 25) : [];
+    fill($("hits"), rows, q);
+    if (q) setTimeout(function () { reveal($("hits"), 170); }, 60);
   }
+  function hideHits() { show("hits", false); }
+
+  // يحرّك الشاشة أقل مسافة ممكنة ليظهر العنصر، ولا يحرّكها إن كان ظاهراً
+  function reveal(e, need) {
+    var b = e.getBoundingClientRect(), v = window.visualViewport, top = v ? v.offsetTop : 0;
+    var end = v ? v.offsetTop + v.height : window.innerHeight, bar = $("bar").getBoundingClientRect().top;
+    if (e.id !== "hits" && bar < end && bar > 0) end = bar;
+    var d = b.top + Math.min(b.height, need || b.height) + 8 - end, up = b.top - top - (e.id === "hits" ? 70 : 8);
+    d = up < 0 ? up : d > 0 ? Math.min(d, up) : 0;
+    if (Math.abs(d) < 2) return;
+    if ("scrollBehavior" in document.documentElement.style) window.scrollBy({ top: d, left: 0, behavior: "smooth" }); else window.scrollBy(0, d);
+  }
+
+  // زر البحث ينقل المؤشر إلى الحقل فقط
   $("find").onclick = function () {
-    if (finding) { $("from").value = ""; find(false); openCat(-1); if (places.length) { adding = false; } drawPlaces(); return; }
-    if (places.length >= MAX) return;
-    adding = true; $("from").value = ""; openCat(-1); drawPlaces(); find(true);
-    $("c-from").scrollIntoView(); $("from").focus();
+    if (!adding) { adding = true; drawPlaces(); }
+    $("from").focus(); reveal($("from"));
   };
+  $("hits").onmousedown = function (e) { e.preventDefault(); }; // تبقى لوحة المفاتيح مفتوحة فلا تضيع الضغطة
+  function outside(e) { var t = e.target; while (t) { if (t === $("hits") || t === $("from") || t === $("find")) return; t = t.parentNode; } hideHits(); }
+  document.addEventListener("touchstart", outside);
+  document.addEventListener("mousedown", outside);
+  document.addEventListener("focusin", outside);
+  $("from").onfocus = function () { if (trim(this.value)) drawHits(); };
+
   function openCat(i) {
     cat = i === cat ? -1 : i;
     for (var k = 0; k < tiles.length; k++) { tiles[k].className = k === cat ? "on" : ""; tiles[k].setAttribute("aria-expanded", k === cat ? "true" : "false"); }
@@ -385,9 +429,10 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     var b = document.createElement("button");
     b.type = "button";
     b.innerHTML = '<svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="#1d2b45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SHOPS[i][1] + "</svg>" + SHOPS[i][0];
-    b.onclick = function () { $("from").value = ""; openCat(i);
-      if (cat === i && !SHOPS[i][2].length) { $("from").focus(); return; }
-      if (cat === i && $("shops").getBoundingClientRect().bottom > window.innerHeight - 90) $("c-from").scrollIntoView(); // لتظهر القائمة كاملة
+    b.onclick = function () {
+      $("from").value = ""; hideHits(); openCat(i); check();
+      if (cat !== i) return;
+      if (SHOPS[i][2].length) reveal($("shops")); else $("from").focus();
     };
     tiles.push(b); $("cats").appendChild(b);
   })(i);
@@ -436,7 +481,6 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   function noSpot(err) {
     locBtn("حاول مرة أخرى", false);
     locMsg("warn", (err && err.code === 1 ? "لم يُسمح بتحديد الموقع على هاتفك. " : "تعذّر تحديد موقعك. ") + "اكتب عنوانك، أو أقرب معلم معروف مثل مسجد أو محل.");
-    $("addr").focus();
   }
   $("unloc").onclick = function () {
     spot = null; weak = false; show("unloc", false); $("locmsg").className = "hide"; locBtn("التوصيل إلى موقعي الحالي", false); check(); $("addr").focus();
@@ -452,7 +496,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
   };
   $("what").oninput = function () { lightItems(); check(); };
-  $("from").oninput = function () { drawList(); check(); };
+  $("from").oninput = function () { drawHits(); check(); };
   $("from").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { addTyped(); return false; } };
   $("addr").oninput = $("phone").oninput = check;
   openCat(-1); drawPlaces();
@@ -471,7 +515,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     var what = trim($("what").value), from = names.join(" + "), addr = trim($("addr").value), phone = jo($("phone").value);
     var bad = [["from", !from], ["what", what.length < 2], ["addr", addr.length < 2 && (!spot || weak)], ["phone", !phone]], first = null;
     for (var i = 0; i < bad.length; i++) { show("e-" + bad[i][0], bad[i][1]); if (bad[i][1] && !first) first = bad[i][0]; }
-    if (first) { if (first === "phone") phoneMode(false); $("c-" + first).scrollIntoView(); return false; }
+    if (first) { if (first === "phone") phoneMode(false); reveal($("c-" + first)); return false; }
     show("offline", navigator.onLine === false);
     if (navigator.onLine === false) return false;
     mem = { phone: phone, addr: addr };
