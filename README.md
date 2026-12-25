@@ -1,1 +1,5 @@
-# abualanda.github.io
+# توصيل أبو علندا
+
+- `index.html`: صفحة الطلب للزباين
+- `talabat.html`: لوحة الطلبات (بدها رمز)
+- `config.js`: الإعدادات
