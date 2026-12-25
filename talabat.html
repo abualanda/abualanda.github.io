@@ -216,6 +216,26 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     c.appendChild(btn("link", "إلغاء الطلب", function () { setState(o, NO); }));
     return c;
   }
+  // تنبيه عند وصول طلب جديد واللوحة مفتوحة: صوت واهتزاز وعدد في عنوان الصفحة
+  var seen = null, audio = null;
+  document.addEventListener("click", function () { try { var A = window.AudioContext || window.webkitAudioContext; if (!audio && A) audio = new A(); if (audio && audio.resume) audio.resume(); } catch (e) {} });
+  function ring() {
+    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+    try {
+      for (var i = 0; i < 3; i++) {
+        var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.28;
+        o.frequency.value = i === 1 ? 1100 : 880; g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.24);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.25);
+      }
+    } catch (e) {}
+  }
+  function alertNew() {
+    var now = {}, fresh = 0, n = 0;
+    for (var i = 0; i < orders.length; i++) { now[orders[i].id] = 1; if (orders[i].s === NEW) { n++; if (seen && !seen[orders[i].id]) fresh++; } }
+    if (loaded) seen = now;
+    document.title = (n ? "(" + n + ") " : "") + "لوحة الطلبات";
+    if (fresh) ring();
+  }
   function drawOrders() {
     var a = [], i, l = $("list");
     for (i = 0; i < orders.length; i++) if (orders[i].s === NEW) a.push(orders[i]);
@@ -299,7 +319,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     if (s.list.length > lim) L.appendChild(btn("", "عرض الكل (" + s.list.length + ")", function () { all = true; drawDash(); }));
   }
 
-  function draw() { drawOrders(); drawDash(); }
+  function draw() { alertNew(); drawOrders(); drawDash(); }
   function go(p) { page = p; show("orders", !p); show("dash", !!p); $("n0").className = p ? "" : "on"; $("n1").className = p ? "on" : ""; window.scrollTo(0, 0); }
   function start() { show("login", false); show("main", true); go(page); draw(); refresh(); }
   $("n0").onclick = function () { go(0); };

@@ -95,8 +95,10 @@ a.send { color: #fff; }
 .link { border: 0; background: none; padding: 9px 6px; font-size: 18px; text-decoration: underline; }
 .ph { direction: ltr; display: inline-block; font-weight: 700; font-size: 21px; }
 .done { text-align: center; padding: 26px 18px; }
+.no { font-size: 19px; }
 .done h2 { font-size: 30px; font-weight: 800; line-height: 1.35; margin-bottom: 6px; }
-.done p { margin-bottom: 18px; }
+.done p { margin-bottom: 14px; }
+.unloc { display: block; margin: -4px auto 0; min-height: 44px; }
 @media (min-height: 600px) { .bar { position: -webkit-sticky; position: sticky; bottom: 0; } }
 @media (max-width: 350px) { h1 { font-size: 30px; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -141,8 +143,9 @@ a.send { color: #fff; }
       <div class="q"><span class="n"><b>3</b><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span>إلى أين نوصل الطلب؟</div>
       <div id="locmsg" class="hide" role="status"></div>
       <button type="button" id="loc" class="big loc"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg><span id="loctxt">التوصيل إلى موقعي الحالي</span></button>
+      <button type="button" id="unloc" class="link unloc hide">إلغاء الموقع وكتابة عنوان آخر</button>
       <input id="addr" class="gap" type="text" maxlength="200" aria-label="وصف العنوان" placeholder="إسكان الكهرباء، عمارة 5">
-      <div id="e-addr" class="msg err hide" role="alert">اضغط زر الموقع أو اكتب العنوان</div>
+      <div id="e-addr" class="msg err hide" role="alert">اضغط زر الموقع، أو اكتب العنوان أو أقرب معلم معروف</div>
     </div>
 
     <div class="card" id="c-phone">
@@ -154,16 +157,18 @@ a.send { color: #fff; }
       </div>
     </div>
 
-    <div class="bar"><p class="total">أجرة التوصيل: <b id="total"></b></p><button type="submit" class="big send"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l7 3 3 7zM21 4l-11 10"/></svg>أرسل الطلب</button></div>
+    <div class="bar"><p class="total">أجرة التوصيل: <b id="total"></b></p><div id="offline" class="msg err hide" role="alert" style="margin:0 0 8px">لا يوجد اتصال بالإنترنت. طلبك محفوظ هنا، فحاول مرة أخرى بعد قليل.</div><button type="submit" class="big send"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l7 3 3 7zM21 4l-11 10"/></svg>أرسل الطلب</button></div>
     <a id="call1" class="big"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.500 2a12 12 0 0 0 5.500 5.500l2-2.500 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>لا ترغب في الكتابة؟ اتصل بنا الآن</a>
   </form>
 
   <div id="done" class="card done hide">
+    <p class="no hide" id="doneno"></p>
     <h2 id="donet">بقيت خطوة واحدة</h2>
-    <div id="doneb"><p>اضغط زر الإرسال داخل واتساب، وانتظر رد المندوب.</p>
+    <p id="state" class="msg good hide" role="status"></p>
+    <div id="doneb"><p id="donep">اضغط زر الإرسال داخل واتساب، وانتظر رد المندوب.</p>
     <a id="again" class="big send">افتح واتساب مرة أخرى</a>
     <a id="call2" class="big gap"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.500 2a12 12 0 0 0 5.500 5.500l2-2.500 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>اتصل بنا</a>
-    <button type="button" id="new" class="link gap">طلب جديد</button></div>
+    <button type="button" id="new" class="big gap">طلب جديد</button></div>
   </div>
 </div>
 
@@ -202,6 +207,10 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   function load() { try { return JSON.parse(localStorage.getItem("aa_order") || "{}") || {}; } catch (e) { return {}; } }
   function save(o) { try { localStorage.setItem("aa_order", JSON.stringify(o)); } catch (e) {} }
 
+  function get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function put(k, v) { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch (e) {} }
+  var sent = null, ready = false;
+
   function digits(s) {
     return String(s || "")
       .replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 0x660; })
@@ -216,20 +225,21 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
 
   var cfg = typeof CONFIG === "object" ? CONFIG : {}, m = /[?&]d=(\d+)/.exec(location.search);
   var driver = jo(cfg.driver) || jo(m && m[1]) || jo("0790802764");
-  var mem = load(), spot = null, waUrl = "", places = [], adding = true, cat = -1, MAX = 3;
+  var mem = load(), spot = null, weak = false, waUrl = "", places = [], adding = true, cat = -1, MAX = 3;
   show("order", true);
   $("call1").href = $("call2").href = "tel:+" + driver;
 
   /* علامة الصح على كل خطوة خلصت */
   function mark(id, ok) { $(id).className = "card" + (ok ? " ok" : ""); }
   function check() {
-    var w = trim($("what").value), f = places.length || trim($("from").value), a = trim($("addr").value) || spot, p = jo($("phone").value);
+    var w = trim($("what").value), f = places.length || trim($("from").value), a = trim($("addr").value) || (spot && !weak), p = jo($("phone").value);
     mark("c-what", w); mark("c-from", f); mark("c-addr", a); mark("c-phone", p);
     if (w) show("e-what", false);
     if (f) show("e-from", false);
     if (a) show("e-addr", false);
     if (p) show("e-phone", false);
     if (w && f && a && p) askNumber();
+    if (ready && !sent) put("aa_draft", w || places.length ? { p: places, w: w, a: trim($("addr").value), t: new Date().getTime() } : null);
   }
 
   /* رقم الطلب: نحجزه من الجدول عند اكتمال البيانات، ليكون جاهزاً عند الإرسال */
@@ -310,6 +320,14 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     }
     if (!places.length) adding = true;
     drawPlaces();
+  }
+  // اسم مكتوب لم يُختر: إن طابق محلاً واحداً فقط فهو المقصود
+  function addTyped() {
+    var q = trim($("from").value), i, k, lvl, hit = [];
+    if (!q) return;
+    for (lvl = 2; lvl > 0 && !hit.length; lvl--) for (i = 0; i < SHOPS.length; i++) for (k = 0; k < SHOPS[i][2].length; k++)
+      if (match(SHOPS[i][2][k], SHOPS[i][0], q) === lvl) hit.push([SHOPS[i][2][k], i]);
+    if (hit.length === 1 && bone(q).length > 2) addPlace(hit[0][0], hit[0][1]); else addPlace(q, -1);
   }
   $("more").onclick = function () { adding = true; drawPlaces(); };
   $("cancel").onclick = function () { adding = false; $("from").value = ""; find(false); openCat(-1); drawPlaces(); };
@@ -409,15 +427,21 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   }
   function gotSpot(p) {
     spot = [Number(p.coords.latitude.toFixed(6)), Number(p.coords.longitude.toFixed(6))];
-    locBtn("تحديد موقعي من جديد", true); check();
+    weak = p.coords.accuracy > 150 || km(spot, CENTER) > MAX_KM; // موقع لا يكفي وحده
+    locBtn("تحديد موقعي من جديد", true); show("unloc", true); check();
     if (p.coords.accuracy > 150) locMsg("warn", "حددنا موقعك لكنه غير دقيق. اكتب الشارع والعمارة في الأسفل.");
     else if (km(spot, CENTER) > MAX_KM) locMsg("warn", "يبدو أن موقعك خارج أبو علندا. إذا كان التوصيل إلى بيت في المنطقة، فاكتب عنوانه في الأسفل.");
     else locMsg("good", "تم تحديد موقعك. أضف رقم العمارة والطابق إن أمكن.");
   }
   function noSpot(err) {
     locBtn("حاول مرة أخرى", false);
-    locMsg("warn", (err && err.code === 1 ? "لم يُسمح بتحديد الموقع على هاتفك. " : "تعذّر تحديد موقعك. ") + "يمكنك كتابة عنوانك في الأسفل.");
+    locMsg("warn", (err && err.code === 1 ? "لم يُسمح بتحديد الموقع على هاتفك. " : "تعذّر تحديد موقعك. ") + "اكتب عنوانك، أو أقرب معلم معروف مثل مسجد أو محل.");
+    $("addr").focus();
   }
+  $("unloc").onclick = function () {
+    spot = null; weak = false; show("unloc", false); $("locmsg").className = "hide"; locBtn("التوصيل إلى موقعي الحالي", false); check(); $("addr").focus();
+  };
+  $("addr").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { if (!mem.phone || $("phoneedit").className.indexOf("hide") < 0) $("phone").focus(); else this.blur(); return false; } };
   $("loc").onclick = function () {
     if (!navigator.geolocation) { noSpot(); return; }
     text($("loctxt"), "جارٍ تحديد موقعك..."); $("loc").disabled = true;
@@ -429,7 +453,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   };
   $("what").oninput = function () { lightItems(); check(); };
   $("from").oninput = function () { drawList(); check(); };
-  $("from").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { if (trim(this.value)) addPlace(this.value, -1); return false; } };
+  $("from").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { addTyped(); return false; } };
   $("addr").oninput = $("phone").oninput = check;
   openCat(-1); drawPlaces();
 
@@ -442,17 +466,19 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   }
 
   $("order").onsubmit = function () {
-    if (trim($("from").value)) addPlace($("from").value, -1); // اسم مكتوب لم يُضف بعد
+    addTyped(); // اسم مكتوب لم يُضف بعد
     var names = []; for (var k = 0; k < places.length; k++) names.push(places[k].n);
     var what = trim($("what").value), from = names.join(" + "), addr = trim($("addr").value), phone = jo($("phone").value);
-    var bad = [["from", !from], ["what", !what], ["addr", !addr && !spot], ["phone", !phone]], first = null;
+    var bad = [["from", !from], ["what", what.length < 2], ["addr", addr.length < 2 && (!spot || weak)], ["phone", !phone]], first = null;
     for (var i = 0; i < bad.length; i++) { show("e-" + bad[i][0], bad[i][1]); if (bad[i][1] && !first) first = bad[i][0]; }
     if (first) { if (first === "phone") phoneMode(false); $("c-" + first).scrollIntoView(); return false; }
+    show("offline", navigator.onLine === false);
+    if (navigator.onLine === false) return false;
     mem = { phone: phone, addr: addr };
     save(mem);
 
     show("order", false); show("done", true); window.scrollTo(0, 0);
-    text($("donet"), "جارٍ تجهيز طلبك..."); show("doneb", false);
+    text($("donet"), "جارٍ تجهيز طلبك..."); show("doneb", false); show("doneno", false); show("state", false);
     withNumber(function (no) { finish(no, names, what, addr, phone); });
     return false;
   };
@@ -467,15 +493,58 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     if (spot) m.push("الموقع على الخريطة:\nhttps://maps.google.com/?q=" + spot[0] + "," + spot[1]);
     m.push("الهاتف:\n" + local(phone));
     m.push("أجرة التوصيل:\n" + money(fee(names.length)));
-    var msg = m.join("\n\n");
+    var msg = m.join("\n\n").replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, "").replace(/(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "$1"); // رمز تعبيري مقطوع يعطل الرابط
 
     waUrl = "https://wa.me/" + driver + "?text=" + encodeURIComponent(msg);
-    $("again").href = waUrl;
-    text($("donet"), "بقيت خطوة واحدة"); show("doneb", true);
-    record({ a: "new", n: no, id: new Date().getTime().toString(36) + Math.random().toString(36).slice(2, 10), what: what, from: from, addr: addr, map: spot ? spot.join(",") : "", phone: local(phone) });
+    var id = new Date().getTime().toString(36) + Math.random().toString(36).slice(2, 10);
+    put("aa_draft", null); sent = { id: id, n: no, url: waUrl, t: new Date().getTime() }; put("aa_sent", sent);
+    showSent(false);
+    setTimeout(track, 3500);
+    record({ a: "new", n: no, id: id, what: what, from: from, addr: addr, map: spot ? spot.join(",") : "", phone: local(phone) });
     setTimeout(function () { location.href = waUrl; }, cfg.sheet && !navigator.sendBeacon ? 700 : 0);
   }
-  $("new").onclick = function () { location.reload(); };
+  /* بعد الإرسال: رقم الطلب وحالته، وتبقى ظاهرة إن أعاد الهاتف تحميل الصفحة */
+  function showSent(back) {
+    show("order", false); show("done", true); show("doneb", true); show("state", false);
+    $("again").href = sent.url;
+    show("doneno", !!sent.n); text($("doneno"), "طلب رقم " + sent.n);
+    text($("donet"), back ? "هل ضغطت زر الإرسال في واتساب؟" : "بقيت خطوة واحدة");
+    text($("donep"), back ? "إن لم تضغطه بعد، فافتح واتساب واضغط الإرسال." : "اضغط زر الإرسال داخل واتساب، وانتظر رد المندوب.");
+  }
+  var confirmed = false; // وصل الطلب إلى الجدول
+  function track() {
+    if (!sent || !cfg.sheet || document.hidden) return;
+    var x = new XMLHttpRequest(), mine = sent;
+    x.open("POST", cfg.sheet); x.timeout = 15000;
+    x.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
+    x.onload = function () {
+      var r = null; try { r = JSON.parse(x.responseText); } catch (e) {}
+      if (!r || !r.ok || sent !== mine) return;
+      var ok = r.s === "تم", no = r.s === "انلغى";
+      $("state").className = "msg " + (no ? "warn" : "good");
+      text($("state"), ok ? "تم توصيل طلبك. بالهناء والعافية!" : no ? "أُلغي هذا الطلب. اتصل بنا إن كان لديك سؤال." : "الحالة: بانتظار التوصيل");
+      confirmed = true;
+      if (!ok && !no) { text($("donet"), "تم تسجيل طلبك"); text($("donep"), "ليراه المندوب أسرع، تأكد من ضغط زر الإرسال في واتساب."); }
+      if (!mine.n && r.n) { mine.n = r.n; show("doneno", true); text($("doneno"), "طلب رقم " + r.n); }
+      if (ok || no) { show("again", false); show("donep", false); text($("donet"), ok ? "وصل طلبك" : "الطلب ملغى"); put("aa_sent", null); clearInterval(timer); }
+    };
+    x.send(JSON.stringify({ a: "status", id: mine.id }));
+  }
+  var timer = setInterval(track, 30000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && sent && sent.id) { if (!confirmed) showSent(true); track(); } });
+  $("new").onclick = function () { put("aa_sent", null); location.reload(); };
+
+  sent = get("aa_sent");
+  if (sent && sent.url && new Date().getTime() - sent.t < 2 * 36e5) { showSent(true); track(); }
+  else {
+    sent = null;
+    // نموذج لم يُرسل: نستعيده إن أُعيد تحميل الصفحة خلال ساعة
+    var dr = get("aa_draft");
+    if (dr && dr.p && new Date().getTime() - dr.t < 36e5) {
+      places = dr.p; adding = !places.length; $("what").value = dr.w || ""; if (dr.a) $("addr").value = dr.a; drawPlaces();
+    }
+  }
+  ready = true;
 })();
 </script>
 </body>
