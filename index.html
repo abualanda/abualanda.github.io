@@ -26,19 +26,22 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: #eef1f6; color: #1d2b45; font-family: Baloo, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", "Geeza Pro", Tahoma, Arial, sans-serif; font-size: 19px; line-height: 1.5; }
 .hide { display: none !important; }
 h1, h2, p { margin: 0; }
+.wind { opacity: 0; }
 .in { max-width: 540px; margin: 0 auto; }
 .top { background: #ffc629; overflow: hidden; }
-.top .in { position: relative; padding: 14px 18px 13px 100px; }
-h1 { position: relative; z-index: 1; font-size: 31px; font-weight: 800; line-height: 1.25; }
-.top p { position: relative; z-index: 1; font-size: 16px; }
-.scene { position: absolute; left: 10px; bottom: 0; width: 82px; height: 81px; overflow: visible; }
-.wind { opacity: 0; }
-.wrap { max-width: 540px; margin: 0 auto; padding: 10px 12px 32px; }
+.top .in { padding: 20px 18px 0; }
+h1 { font-size: 34px; font-weight: 800; line-height: 1.25; }
+.top p { font-size: 20px; }
+.scene { display: block; width: 100%; height: auto; margin-top: -6px; }
+.wrap { max-width: 540px; margin: 0 auto; padding: 14px 12px 32px; }
 .card { background: #fff; border-radius: 20px; padding: 14px 16px; margin-bottom: 10px; }
 .q { display: block; font-size: 25px; font-weight: 700; line-height: 1.3; margin: 0 0 12px; }
-.n { display: none; float: right; width: 30px; height: 30px; margin: 1px 0 0 9px; border-radius: 50%; background: #0f7a45; }
-.n svg { display: block; margin: 5px; }
-.ok .n { display: block; }
+.n { float: right; width: 34px; height: 34px; margin-left: 10px; border-radius: 50%; background: #ffc629; text-align: center; font-size: 20px; line-height: 35px; font-weight: 700; }
+.n svg { display: none; margin: 7px; }
+.ok .n { background: #0f7a45; }
+.ok .n b { display: none; }
+.ok .n svg { display: block; }
+.n b { font-weight: 700; }
 input, textarea { display: block; width: 100%; font-family: inherit; font-size: 20px; line-height: 1.5; color: #1d2b45; background: #f6f8fb; border: 2px solid #8c98ac; border-radius: 14px; padding: 11px 14px; margin: 0; -webkit-appearance: none; appearance: none; }
 textarea { height: 74px; resize: none; }
 input:focus, textarea:focus { background: #fff; border-color: #1d2b45; outline: 3px solid #ffc629; }
@@ -90,14 +93,6 @@ a.send { color: #fff; }
 .loc.got { background: #fff; color: #1d2b45; border-color: #8c98ac; font-size: 18px; min-height: 48px; padding: 8px; }
 .send { background: #0f7a45; border-color: #0f7a45; color: #fff; font-size: 25px; min-height: 68px; }
 .send:active, .loc:active { opacity: .85; }
-.steps { margin: 0 0 10px; padding: 0; list-style: none; }
-.steps:after { content: ""; display: table; clear: both; }
-.steps li { float: right; width: 33.33%; padding-bottom: 6px; border-bottom: 4px solid #cfd7e3; text-align: center; font-size: 17px; line-height: 28px; color: #4b5870; white-space: nowrap; }
-.steps b { display: inline-block; vertical-align: top; width: 28px; height: 28px; margin-left: 6px; border-radius: 50%; background: #fff; border: 2px solid #b9c3d3; font-size: 16px; line-height: 25px; font-weight: 700; }
-.steps .on { color: #1d2b45; font-weight: 700; border-color: #ffc629; }
-.steps .on b { background: #ffc629; border-color: #1d2b45; }
-.steps .past { border-color: #0f7a45; }
-.steps .past b { background: #0f7a45; border-color: #0f7a45; color: #fff; }
 .small .scene, .small .top p { display: none; }
 .small h1 { font-size: 25px; }
 .small .top .in { padding: 11px 18px; }
@@ -148,25 +143,22 @@ a.send { color: #fff; }
 .done h2 { font-size: 30px; font-weight: 800; line-height: 1.35; margin-bottom: 6px; }
 .done p { margin-bottom: 14px; }
 .unloc { display: block; margin: -4px auto 0; min-height: 44px; }
-@media (max-width: 350px) { h1 { font-size: 27px; } .two button { font-size: 17px; } .two svg { width: 20px; height: 20px; margin-left: 3px; } }
-@media (max-width: 300px) { h1 { font-size: 22px; } .top .in { padding-left: 92px; } .scene { left: 4px; } }
+@media (max-width: 350px) { h1 { font-size: 30px; } .top p { font-size: 18px; } .two button { font-size: 17px; } .two svg { width: 20px; height: 20px; margin-left: 3px; } }
+@media (max-width: 300px) { h1 { font-size: 27px; } .top p { font-size: 17px; } }
 @media (prefers-reduced-motion: no-preference) {
   /* عند فتح الرابط: تدخل الدراجة من اليمين وتقف في مكانها */
-  .scene { -webkit-animation: ride 2s .3s cubic-bezier(.3,.6,.3,1) both; animation: ride 2s .3s cubic-bezier(.3,.6,.3,1) both; }
+  .ride { -webkit-animation: ride 2s .3s cubic-bezier(.3,.6,.3,1) both; animation: ride 2s .3s cubic-bezier(.3,.6,.3,1) both; }
   .sc { -webkit-animation: bob .22s .3s 8 alternate ease-in-out; animation: bob .22s .3s 8 alternate ease-in-out; }
-  .w { -webkit-animation: spin 2s .3s cubic-bezier(.3,.6,.3,1) both; animation: spin 2s .3s cubic-bezier(.3,.6,.3,1) both; }
   .wind { -webkit-animation: wind 1.7s .3s both; animation: wind 1.7s .3s both; }
-  .small .scene, .still .scene, .still .sc, .still .w, .still .wind { -webkit-animation: none; animation: none; }
-  @-webkit-keyframes ride { from { -webkit-transform: translateX(560px); } }
-  @-webkit-keyframes bob { to { -webkit-transform: translateY(-3px); } }
-  @-webkit-keyframes spin { from { -webkit-transform: rotate(1440deg); } }
+  .still .ride, .still .sc, .still .wind { -webkit-animation: none; animation: none; }
+  @-webkit-keyframes ride { from { -webkit-transform: translateX(340px); } }
+  @-webkit-keyframes bob { to { -webkit-transform: translateY(-2px); } }
   @-webkit-keyframes wind { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
   .hop { -webkit-animation: hop .5s ease-out; animation: hop .5s ease-out; }
   @-webkit-keyframes hop { from { -webkit-transform: translateY(-30px); } 70% { -webkit-transform: translateY(4px); } }
   @keyframes hop { from { transform: translateY(-30px); } 70% { transform: translateY(4px); } }
-  @keyframes ride { from { transform: translateX(560px); } }
-  @keyframes bob { to { transform: translateY(-3px); } }
-  @keyframes spin { from { transform: rotate(1440deg); } }
+  @keyframes ride { from { transform: translateX(340px); } }
+  @keyframes bob { to { transform: translateY(-2px); } }
   @keyframes wind { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 }
 </style>
@@ -175,18 +167,18 @@ a.send { color: #fff; }
 <div class="top"><div class="in">
   <h1>توصيل أبو علندا</h1>
   <p id="tag">اطلب ما تريد، ويصلك إلى باب بيتك بدينار</p>
-  <svg class="scene" viewBox="56 6 140 138" aria-hidden="true"><g class="sc"><path d="M150 52h34a5 5 0 0 1 5 5v27a5 5 0 0 1-5 5h-34a5 5 0 0 1-5-5V57a5 5 0 0 1 5-5z" fill="#fff" stroke="#1d2b45" stroke-width="4"/><path d="M167 60v18M158 69h18" stroke="#0f7a45" stroke-width="0"/><path d="M156 71l8 8 14-16" fill="none" stroke="#0f7a45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 118h42c2-16 12-24 26-24h22c7 0 10 6 10 12v12h-14" fill="#e2532f" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><path d="M78 124c0-14 8-22 18-26l-9-38" fill="none" stroke="#1d2b45" stroke-width="5" stroke-linecap="round"/><path d="M74 62l16-4" stroke="#1d2b45" stroke-width="6" stroke-linecap="round"/><path d="M62 116c2-12 12-18 24-16l12 18z" fill="#e2532f" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><path d="M136 92l-18 4-4 20" fill="none" stroke="#1d2b45" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 54h14c5 0 8 4 8 9v30h-22c-5 0-7-3-7-8V62c0-5 3-8 7-8z" fill="#2f6fd0" stroke="#1d2b45" stroke-width="4"/><path d="M124 64l-14 10-18-10" fill="none" stroke="#1d2b45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="126" cy="36" r="14" fill="#f3c39b" stroke="#1d2b45" stroke-width="4"/><path d="M110 35c0-12 8-19 18-19s17 8 17 19z" fill="#fff" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><circle cx="78" cy="126" r="13" fill="#fff" stroke="#1d2b45" stroke-width="6"/><circle cx="172" cy="126" r="13" fill="#fff" stroke="#1d2b45" stroke-width="6"/><g transform="translate(78 126)"><path class="w" d="M-9 0H9M0-9V9" stroke="#8c98ac" stroke-width="3"/></g><g transform="translate(172 126)"><path class="w" d="M-9 0H9M0-9V9" stroke="#8c98ac" stroke-width="3"/></g></g><path class="wind" d="M206 62h34M214 86h46M204 110h30" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></div></div>
+</div>
+<div class="in" style="padding:0"><svg class="scene" viewBox="0 0 360 144" aria-hidden="true"><g fill="#f2ac00"><path d="M0 80h44v60H0zM52 58h50v82H52zM110 92h46v48h-46zM206 70h52v70h-52zM266 48h44v92h-44zM318 84h42v56h-42zM60 46h14v12H60zM276 36h14v12h-14zM218 58h12v12h-12zM12 70h12v10H12z"/><path d="M178 140V60h12v80zM176 60c0-9 8-12 8-20 0 8 8 11 8 20z"/></g><g fill="#ffd65c"><path d="M10 92h9v11h-9zM26 92h9v11h-9zM62 70h10v12H62zM82 70h10v12H82zM62 92h10v12H62zM82 92h10v12H82zM120 104h9v11h-9zM138 104h9v11h-9zM216 82h10v12h-10zM238 82h10v12h-10zM276 62h9v12h-9zM292 62h9v12h-9zM276 84h9v12h-9zM292 84h9v12h-9zM328 96h9v11h-9zM344 96h9v11h-9z"/></g><path d="M0 139h360v5H0z" fill="#1d2b45"/><g class="ride"><g class="sc"><path d="M150 52h34a5 5 0 0 1 5 5v27a5 5 0 0 1-5 5h-34a5 5 0 0 1-5-5V57a5 5 0 0 1 5-5z" fill="#fff" stroke="#1d2b45" stroke-width="4"/><path d="M167 60v18M158 69h18" stroke="#0f7a45" stroke-width="0"/><path d="M156 71l8 8 14-16" fill="none" stroke="#0f7a45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 118h42c2-16 12-24 26-24h22c7 0 10 6 10 12v12h-14" fill="#e2532f" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><path d="M78 124c0-14 8-22 18-26l-9-38" fill="none" stroke="#1d2b45" stroke-width="5" stroke-linecap="round"/><path d="M74 62l16-4" stroke="#1d2b45" stroke-width="6" stroke-linecap="round"/><path d="M62 116c2-12 12-18 24-16l12 18z" fill="#e2532f" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><path d="M136 92l-18 4-4 20" fill="none" stroke="#1d2b45" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 54h14c5 0 8 4 8 9v30h-22c-5 0-7-3-7-8V62c0-5 3-8 7-8z" fill="#2f6fd0" stroke="#1d2b45" stroke-width="4"/><path d="M124 64l-14 10-18-10" fill="none" stroke="#1d2b45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="126" cy="36" r="14" fill="#f3c39b" stroke="#1d2b45" stroke-width="4"/><path d="M110 35c0-12 8-19 18-19s17 8 17 19z" fill="#fff" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><circle cx="78" cy="126" r="13" fill="#fff" stroke="#1d2b45" stroke-width="6"/><circle cx="172" cy="126" r="13" fill="#fff" stroke="#1d2b45" stroke-width="6"/></g><path class="wind" d="M212 72h40M222 92h54M210 112h34" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></svg></div></div>
 
 <div class="wrap">
   <noscript><div class="card">تحتاج الصفحة إلى متصفح أحدث. اتصل بنا على <a href="tel:0790802764">0790802764</a></div></noscript>
 
   <form id="order" class="hide" novalidate>
-    <ol class="steps" id="steps"><li><b>1</b>طلبك</li><li><b>2</b>موقعك</li><li><b>3</b>التأكيد</li></ol>
     <div id="s1">
     <div id="bag"></div>
     <div id="ed">
     <div class="card" id="c-from">
-      <div class="q"><span class="n"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span><span id="fromq">من أين؟</span><button type="button" id="find" class="find"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><span id="findtxt">بحث</span></button></div>
+      <div class="q"><span class="n"><b>1</b><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span><span id="fromq">من أين؟</span><button type="button" id="find" class="find"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><span id="findtxt">بحث</span></button></div>
       <div id="places"></div>
       <div id="picker">
         <div class="tiles side" id="cats"></div>
@@ -197,7 +189,7 @@ a.send { color: #fff; }
     </div>
 
     <div class="card" id="c-what">
-      <label class="q" for="what"><span class="n"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span>تفاصيل الطلب</label>
+      <label class="q" for="what"><span class="n"><b>2</b><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span>تفاصيل الطلب</label>
       <textarea id="what" maxlength="500" placeholder="اكتب ما تريده هنا"></textarea>
       <div class="chips side hide" id="items"></div>
       <div id="e-what" class="msg err hide" role="alert">اكتب تفاصيل طلبك</div>
@@ -209,7 +201,7 @@ a.send { color: #fff; }
     </div>
     <div id="s2" class="hide">
     <div class="card" id="c-addr">
-      <div class="q">وين بدك نوصل لك الطلب؟</div>
+      <div class="q"><span class="n"><b>3</b><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span>وين بدك نوصل لك الطلب؟</div>
       <div class="two"><span><button type="button" id="m-cur"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg>موقعي الحالي</button></span><span><button type="button" id="m-oth"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>موقع آخر</button></span></div>
       <div class="mapbox" id="mapbox">
         <div id="map"></div>
@@ -219,7 +211,7 @@ a.send { color: #fff; }
         <div class="mapwait" id="mapwait"></div>
       </div>
       <div id="locmsg" class="hide" role="status"></div>
-      <label class="q" for="addr" style="margin-top:16px"><span class="n"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span>اكتب لنا مكانك بالتفصيل</label>
+      <label class="q" for="addr" style="margin-top:16px">اكتب لنا مكانك بالتفصيل</label>
       <input id="addr" type="text" maxlength="200" placeholder="إسكان الكهرباء، عمارة 5، طابق 2">
       <div id="e-addr" class="msg err hide" role="alert">اكتب رقم العمارة والطابق، أو أقرب معلم معروف</div>
     </div>
@@ -227,7 +219,7 @@ a.send { color: #fff; }
     <div class="card" id="c-phone">
       <div id="phonesaved" class="hide">رقم هاتفك <span class="ph" id="phonetxt"></span> <button type="button" id="phonechg" class="link">تغيير</button></div>
       <div id="phoneedit">
-        <label class="q" for="phone"><span class="n"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span>رقم هاتفك</label>
+        <label class="q" for="phone"><span class="n"><b>4</b><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span>رقم هاتفك</label>
         <input id="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="07XXXXXXXX">
         <div id="e-phone" class="msg err hide" role="alert">الرقم غير مكتمل. يجب أن يبدأ بـ 07 ويتكون من 10 أرقام</div>
       </div>
@@ -711,10 +703,10 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   /* الخطوات: 1 الطلب، 2 الموقع، 3 الملخص والتأكيد */
   var stepAt = 0, hold = 0;
   function go(n, quiet) {
-    var li = $("steps").children, i;
+    var i;
     step = n; stepAt = new Date().getTime();
     $("order").style.pointerEvents = "none"; clearTimeout(hold); hold = setTimeout(function () { $("order").style.pointerEvents = ""; }, 500);
-    for (i = 1; i < 4; i++) { show("s" + i, i === n); li[i - 1].className = i === n ? "on" : i < n ? "past" : ""; if (i === n) li[i - 1].setAttribute("aria-current", "step"); else li[i - 1].removeAttribute("aria-current"); }
+    for (i = 1; i < 4; i++) show("s" + i, i === n);
     document.body.className = n > 1 ? "small" : ""; if (n > 1) document.documentElement.className = "still"; // الحركة مرة واحدة عند الفتح
     text($("go"), n === 3 ? "تأكيد الطلب" : editing ? "حفظ التعديل" : "متابعة"); show("back", n > 1); show("totalp", n === 1); show("offline", false);
     if (!quiet) try { history.pushState({ s: n }, ""); } catch (e) {}
