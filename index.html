@@ -29,9 +29,10 @@ h1, h2, p { margin: 0; }
 .in { max-width: 540px; margin: 0 auto; }
 .top { background: #ffc629; overflow: hidden; }
 .top .in { position: relative; padding: 14px 18px 13px 100px; }
-h1 { position: relative; font-size: 31px; font-weight: 800; line-height: 1.25; }
-.top p { position: relative; font-size: 16px; }
-.scene { position: absolute; left: 10px; bottom: 0; width: 82px; height: 81px; }
+h1 { position: relative; z-index: 1; font-size: 31px; font-weight: 800; line-height: 1.25; }
+.top p { position: relative; z-index: 1; font-size: 16px; }
+.scene { position: absolute; left: 10px; bottom: 0; width: 82px; height: 81px; overflow: visible; }
+.wind { opacity: 0; }
 .wrap { max-width: 540px; margin: 0 auto; padding: 10px 12px 32px; }
 .card { background: #fff; border-radius: 20px; padding: 14px 16px; margin-bottom: 10px; }
 .q { display: block; font-size: 25px; font-weight: 700; line-height: 1.3; margin: 0 0 12px; }
@@ -150,12 +151,23 @@ a.send { color: #fff; }
 @media (max-width: 350px) { h1 { font-size: 27px; } .two button { font-size: 17px; } .two svg { width: 20px; height: 20px; margin-left: 3px; } }
 @media (max-width: 300px) { h1 { font-size: 22px; } .top .in { padding-left: 92px; } .scene { left: 4px; } }
 @media (prefers-reduced-motion: no-preference) {
-  .sc { -webkit-animation: ride 1.1s cubic-bezier(.2,.8,.3,1) both; animation: ride 1.1s cubic-bezier(.2,.8,.3,1) both; }
-  @-webkit-keyframes ride { from { -webkit-transform: translateX(260px); } }
+  /* عند فتح الرابط: تدخل الدراجة من اليمين وتقف في مكانها */
+  .scene { -webkit-animation: ride 2s .3s cubic-bezier(.3,.6,.3,1) both; animation: ride 2s .3s cubic-bezier(.3,.6,.3,1) both; }
+  .sc { -webkit-animation: bob .22s .3s 8 alternate ease-in-out; animation: bob .22s .3s 8 alternate ease-in-out; }
+  .w { -webkit-animation: spin 2s .3s cubic-bezier(.3,.6,.3,1) both; animation: spin 2s .3s cubic-bezier(.3,.6,.3,1) both; }
+  .wind { -webkit-animation: wind 1.7s .3s both; animation: wind 1.7s .3s both; }
+  .small .scene, .still .scene, .still .sc, .still .w, .still .wind { -webkit-animation: none; animation: none; }
+  @-webkit-keyframes ride { from { -webkit-transform: translateX(560px); } }
+  @-webkit-keyframes bob { to { -webkit-transform: translateY(-3px); } }
+  @-webkit-keyframes spin { from { -webkit-transform: rotate(1440deg); } }
+  @-webkit-keyframes wind { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
   .hop { -webkit-animation: hop .5s ease-out; animation: hop .5s ease-out; }
   @-webkit-keyframes hop { from { -webkit-transform: translateY(-30px); } 70% { -webkit-transform: translateY(4px); } }
   @keyframes hop { from { transform: translateY(-30px); } 70% { transform: translateY(4px); } }
-  @keyframes ride { from { transform: translateX(260px); } }
+  @keyframes ride { from { transform: translateX(560px); } }
+  @keyframes bob { to { transform: translateY(-3px); } }
+  @keyframes spin { from { transform: rotate(1440deg); } }
+  @keyframes wind { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 }
 </style>
 </head>
@@ -163,7 +175,7 @@ a.send { color: #fff; }
 <div class="top"><div class="in">
   <h1>توصيل أبو علندا</h1>
   <p id="tag">اطلب ما تريد، ويصلك إلى باب بيتك بدينار</p>
-  <svg class="scene" viewBox="66 6 140 138" aria-hidden="true"><g class="sc"><path d="M150 52h34a5 5 0 0 1 5 5v27a5 5 0 0 1-5 5h-34a5 5 0 0 1-5-5V57a5 5 0 0 1 5-5z" fill="#fff" stroke="#1d2b45" stroke-width="4"/><path d="M167 60v18M158 69h18" stroke="#0f7a45" stroke-width="0"/><path d="M156 71l8 8 14-16" fill="none" stroke="#0f7a45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 118h42c2-16 12-24 26-24h22c7 0 10 6 10 12v12h-14" fill="#e2532f" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><path d="M78 124c0-14 8-22 18-26l-9-38" fill="none" stroke="#1d2b45" stroke-width="5" stroke-linecap="round"/><path d="M74 62l16-4" stroke="#1d2b45" stroke-width="6" stroke-linecap="round"/><path d="M62 116c2-12 12-18 24-16l12 18z" fill="#e2532f" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><path d="M136 92l-18 4-4 20" fill="none" stroke="#1d2b45" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 54h14c5 0 8 4 8 9v30h-22c-5 0-7-3-7-8V62c0-5 3-8 7-8z" fill="#2f6fd0" stroke="#1d2b45" stroke-width="4"/><path d="M124 64l-14 10-18-10" fill="none" stroke="#1d2b45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="126" cy="36" r="14" fill="#f3c39b" stroke="#1d2b45" stroke-width="4"/><path d="M110 35c0-12 8-19 18-19s17 8 17 19z" fill="#fff" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><circle cx="78" cy="126" r="13" fill="#fff" stroke="#1d2b45" stroke-width="6"/><circle cx="172" cy="126" r="13" fill="#fff" stroke="#1d2b45" stroke-width="6"/></g></svg></div></div>
+  <svg class="scene" viewBox="56 6 140 138" aria-hidden="true"><g class="sc"><path d="M150 52h34a5 5 0 0 1 5 5v27a5 5 0 0 1-5 5h-34a5 5 0 0 1-5-5V57a5 5 0 0 1 5-5z" fill="#fff" stroke="#1d2b45" stroke-width="4"/><path d="M167 60v18M158 69h18" stroke="#0f7a45" stroke-width="0"/><path d="M156 71l8 8 14-16" fill="none" stroke="#0f7a45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 118h42c2-16 12-24 26-24h22c7 0 10 6 10 12v12h-14" fill="#e2532f" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><path d="M78 124c0-14 8-22 18-26l-9-38" fill="none" stroke="#1d2b45" stroke-width="5" stroke-linecap="round"/><path d="M74 62l16-4" stroke="#1d2b45" stroke-width="6" stroke-linecap="round"/><path d="M62 116c2-12 12-18 24-16l12 18z" fill="#e2532f" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><path d="M136 92l-18 4-4 20" fill="none" stroke="#1d2b45" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 54h14c5 0 8 4 8 9v30h-22c-5 0-7-3-7-8V62c0-5 3-8 7-8z" fill="#2f6fd0" stroke="#1d2b45" stroke-width="4"/><path d="M124 64l-14 10-18-10" fill="none" stroke="#1d2b45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="126" cy="36" r="14" fill="#f3c39b" stroke="#1d2b45" stroke-width="4"/><path d="M110 35c0-12 8-19 18-19s17 8 17 19z" fill="#fff" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><circle cx="78" cy="126" r="13" fill="#fff" stroke="#1d2b45" stroke-width="6"/><circle cx="172" cy="126" r="13" fill="#fff" stroke="#1d2b45" stroke-width="6"/><g transform="translate(78 126)"><path class="w" d="M-9 0H9M0-9V9" stroke="#8c98ac" stroke-width="3"/></g><g transform="translate(172 126)"><path class="w" d="M-9 0H9M0-9V9" stroke="#8c98ac" stroke-width="3"/></g></g><path class="wind" d="M206 62h34M214 86h46M204 110h30" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></div></div>
 
 <div class="wrap">
   <noscript><div class="card">تحتاج الصفحة إلى متصفح أحدث. اتصل بنا على <a href="tel:0790802764">0790802764</a></div></noscript>
@@ -703,7 +715,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     step = n; stepAt = new Date().getTime();
     $("order").style.pointerEvents = "none"; clearTimeout(hold); hold = setTimeout(function () { $("order").style.pointerEvents = ""; }, 500);
     for (i = 1; i < 4; i++) { show("s" + i, i === n); li[i - 1].className = i === n ? "on" : i < n ? "past" : ""; if (i === n) li[i - 1].setAttribute("aria-current", "step"); else li[i - 1].removeAttribute("aria-current"); }
-    document.body.className = n > 1 ? "small" : "";
+    document.body.className = n > 1 ? "small" : ""; if (n > 1) document.documentElement.className = "still"; // الحركة مرة واحدة عند الفتح
     text($("go"), n === 3 ? "تأكيد الطلب" : editing ? "حفظ التعديل" : "متابعة"); show("back", n > 1); show("totalp", n === 1); show("offline", false);
     if (!quiet) try { history.pushState({ s: n }, ""); } catch (e) {}
     window.scrollTo(0, 0);
