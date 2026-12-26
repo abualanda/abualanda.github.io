@@ -217,9 +217,12 @@ a.send { color: #fff; }
     </div>
 
     <div class="card" id="c-phone">
-      <div id="phonesaved" class="hide">رقم هاتفك <span class="ph" id="phonetxt"></span> <button type="button" id="phonechg" class="link">تغيير</button></div>
+      <div id="phonesaved" class="hide"><span id="nametxt"></span> <span class="ph" id="phonetxt"></span> <button type="button" id="phonechg" class="link">تغيير</button></div>
       <div id="phoneedit">
-        <label class="q" for="phone"><span class="n"><b>4</b><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span>رقم هاتفك</label>
+        <label class="q" for="name"><span class="n"><b>4</b><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span>اسمك</label>
+        <input id="name" type="text" maxlength="40" autocomplete="name" placeholder="الاسم">
+        <div id="e-name" class="msg err hide" role="alert">اكتب اسمك</div>
+        <label class="q" for="phone" style="margin-top:14px">رقم هاتفك</label>
         <input id="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="07XXXXXXXX">
         <div id="e-phone" class="msg err hide" role="alert">الرقم غير مكتمل. يجب أن يبدأ بـ 07 ويتكون من 10 أرقام</div>
       </div>
@@ -318,7 +321,8 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   function mark(id, ok) { $(id).className = "card" + (ok ? " ok" : ""); }
   function check() {
     var w = trim($("what").value), f = one || trim($("from").value), a = trim($("addr").value), p = jo($("phone").value);
-    mark("c-what", w); mark("c-from", f); mark("c-addr", a); mark("c-phone", p);
+    mark("c-what", w); mark("c-from", f); mark("c-addr", a); mark("c-phone", p && trim($("name").value));
+    if (trim($("name").value).length > 1) show("e-name", false);
     if (w) show("e-what", false);
     if (f) show("e-from", false);
     if (a) show("e-addr", false);
@@ -583,10 +587,11 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   }
 
   /* الرقم والعنوان المحفوظان */
-  function phoneMode(saved) { show("phonesaved", saved); show("phoneedit", !saved); if (saved) text($("phonetxt"), local(mem.phone)); }
+  function phoneMode(saved) { show("phonesaved", saved); show("phoneedit", !saved); if (saved) { text($("phonetxt"), local(mem.phone)); text($("nametxt"), mem.name); } }
   if (mem.phone) $("phone").value = local(mem.phone);
-  phoneMode(!!mem.phone);
-  $("phonechg").onclick = function () { phoneMode(false); $("phone").focus(); };
+  if (mem.name) $("name").value = mem.name;
+  phoneMode(!!(mem.phone && mem.name));
+  $("phonechg").onclick = function () { phoneMode(false); $("name").focus(); };
 
   function locMsg(cls, s) { if (!cls) { $("locmsg").className = "hide"; return; } $("locmsg").className = "msg " + cls; text($("locmsg"), s); }
   if (mem.addr) $("addr").value = mem.addr;
@@ -685,11 +690,12 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     map.setView(p || (cur && km(cur.p, CENTER) <= MAX_KM ? cur.p : CENTER), p ? 15 : 14, { animate: false });
     hop();
   }
-  $("addr").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { if (!mem.phone || $("phoneedit").className.indexOf("hide") < 0) $("phone").focus(); else this.blur(); return false; } };
+  $("addr").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { if ($("phoneedit").className.indexOf("hide") < 0) $(trim($("name").value) ? "phone" : "name").focus(); else this.blur(); return false; } };
   $("what").oninput = function () { lightItems(); check(); };
   $("from").oninput = function () { drawHits(); check(); };
   $("from").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { addTyped(); return false; } };
-  $("addr").oninput = $("phone").oninput = check;
+  $("addr").oninput = $("phone").oninput = $("name").oninput = check;
+  $("name").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { $("phone").focus(); return false; } };
   openCat(-1); drawPlaces();
 
   // بنسجل الطلب بالجدول بالخلفية. إذا ما زبط، الواتساب بيضل شغال عادي
@@ -717,18 +723,19 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   }
   /* تعديل بند من الملخص: يُفتح البند وحده، ثم «حفظ التعديل» يعود إلى الملخص، و«رجوع» يلغي التغيير */
   var editing = null;
-  function change(n, part, k) {
+  function change(n, part, k) { // part: addr أو phone أو name (الاسم والهاتف في بطاقة واحدة)
+    var box = part; if (part === "name") part = "phone";
     editing = { part: part, saved: false, was: JSON.stringify({ i: items, o: one, open: open, w: $("what").value, a: $("addr").value, m: mode, p: pick }) };
     go(n);
     if (n === 1 && k < items.length) editItem(k);
-    if (part === "phone") { phoneMode(false); $("phone").focus(); }
+    if (part === "phone") { phoneMode(false); $(box).focus(); }
   }
   function endEdit() {
     var e = editing, o; editing = null;
     if (!e || e.saved) return;
     o = JSON.parse(e.was); items = o.i; one = o.o; open = o.open; mode = o.m; pick = o.p;
     $("what").value = o.w; $("addr").value = o.a; $("from").value = ""; hideHits();
-    if (mem.phone) $("phone").value = local(mem.phone); phoneMode(!!mem.phone); drawPlaces();
+    if (mem.phone) $("phone").value = local(mem.phone); if (mem.name) $("name").value = mem.name; phoneMode(!!(mem.phone && mem.name)); drawPlaces();
   }
   function next(n) {
     if (!editing) { go(n); return; }
@@ -736,22 +743,22 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     if (window.history.state && history.state.s === step) history.back(); else { endEdit(); go(3, true); }
   }
   // زر الرجوع في الهاتف يعود خطوة، ولا يخرج من الصفحة
-  window.addEventListener("popstate", function (e) { if (sent) return; endEdit(); var n = (e.state && e.state.s) || 1, d = data(); go(n === 3 && !(d.names.length && d.phone) ? 1 : n, true); });
+  window.addEventListener("popstate", function (e) { if (sent) return; endEdit(); var n = (e.state && e.state.s) || 1, d = data(); go(n === 3 && !(d.names.length && d.phone && d.name) ? 1 : n, true); });
   $("back").onclick = function () { if (window.history.state && history.state.s === step) history.back(); else if (editing) { endEdit(); go(3, true); } else go(step - 1, true); };
 
   function valid(list) {
     var first = null;
     for (var i = 0; i < list.length; i++) { show("e-" + list[i][0], list[i][1]); if (list[i][1] && !first) first = list[i][0]; }
     if (!first) return true;
-    if (first === "phone") phoneMode(false);
-    reveal(first === "addr" ? $("e-addr") : $("c-" + first));
+    if (first === "phone" || first === "name") phoneMode(false);
+    reveal($(first === "addr" ? "e-addr" : first === "name" ? "c-phone" : "c-" + first));
     return false;
   }
   function data() {
     var all = items.slice(0), names = [], w = trim($("what").value), k;
-    if (open && one && w) all.push({ n: one.n, w: items.length ? w.replace(/\s*\n\s*/g, "، ") : w });
+    if (open && one && w) all.push({ n: one.n, c: one.c, w: items.length ? w.replace(/\s*\n\s*/g, "، ") : w });
     for (k = 0; k < all.length; k++) names.push(all[k].n);
-    return { all: all, names: names, addr: trim($("addr").value), phone: jo($("phone").value) };
+    return { all: all, names: names, addr: trim($("addr").value), phone: jo($("phone").value), name: trim($("name").value).replace(/\s+/g, " ") };
   }
   /* يقسم التفاصيل إلى أصناف: عند الفاصلة والسطر الجديد، وعند واو تسبق كمية ("وكيلو بصل").
      "كيلو ونصف" و"كيلو و200 غرام" لا تُقسم. وعند الشك يبقى النص كما كُتب */
@@ -803,7 +810,8 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     })(k);
     var h = stop(HOME, where || d.addr, " end"); if (where && d.addr) put2(h, "p", d.addr);
     chg(h, "العنوان", function () { change(2, "addr"); });
-    chg(foot("الهاتف", local(d.phone), " one"), "رقم الهاتف", function () { change(2, "phone"); });
+    chg(foot("الاسم", d.name, " one"), "الاسم", function () { change(2, "name"); });
+    chg(foot("الهاتف", local(d.phone)), "رقم الهاتف", function () { change(2, "phone"); });
     put2(foot("أجرة التوصيل", money(fee(d.names.length))), "small", "غير ثمن الأغراض");
   }
 
@@ -816,13 +824,13 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
       if (!open || valid([["from", !one], ["what", trim($("what").value).length < 2]])) next(2);
       return false;
     }
-    if (step === 2) { if (valid([["addr", d.addr.length < 2], ["phone", !d.phone]])) { mem = { phone: d.phone, addr: d.addr }; save(mem); phoneMode(true); next(3); } return false; }
+    if (step === 2) { if (valid([["addr", d.addr.length < 2], ["name", d.name.length < 2], ["phone", !d.phone]])) { mem = { phone: d.phone, addr: d.addr, name: d.name }; save(mem); phoneMode(true); next(3); } return false; }
     show("offline", navigator.onLine === false);
     if (navigator.onLine === false) return false;
 
     show("order", false); show("done", true); document.body.className = ""; window.scrollTo(0, 0);
     calm(); text($("donet"), "جارٍ تجهيز طلبك..."); show("doneb", false); show("doneno", false); show("state", false);
-    withNumber(function (no) { finish(no, d.all, d.names, d.addr, d.phone); });
+    withNumber(function (no) { finish(no, d.all, d.names, d.addr, d.phone, d.name); });
     return false;
   };
 
@@ -833,7 +841,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     for (i = 0; i < n; i++) a.push(trim(names[i].slice(0, Math.floor((120 - 3 * (n - 1)) / n))));
     return a.join(" + ");
   }
-  function finish(no, all, names, addr, phone) {
+  function finish(no, all, names, addr, phone, name) {
     var spot = spotNow(), k, what = [];
     // أقسام الرسالة، بينها سطر فارغ
     var from = names.join(" + "), m = [no ? "طلب رقم " + no : "طلب جديد"];
@@ -845,6 +853,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     if (all.length === 1) { m.push("من:\n" + from); m.push("تفاصيل الطلب:\n" + what); }
     if (addr) m.push("العنوان:\n" + addr);
     if (spot) m.push("الموقع على الخريطة:\nhttps://maps.google.com/?q=" + spot[0] + "," + spot[1]);
+    m.push("الاسم:\n" + name);
     m.push("الهاتف:\n" + local(phone));
     m.push("أجرة التوصيل:\n" + money(fee(names.length)));
     var msg = m.join("\n\n").replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, "").replace(/(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "$1"); // رمز تعبيري مقطوع يعطل الرابط
@@ -854,7 +863,10 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     put("aa_draft", null); sent = { id: id, n: no, url: waUrl, t: new Date().getTime() }; put("aa_sent", sent);
     showSent(false); calm();
     setTimeout(track, 3500);
-    record({ a: "new", n: no, id: id, what: what, from: short(names), addr: addr, map: spot ? spot.join(",") : "", phone: local(phone) });
+    // كل صنف مع محله ونوعه، لصفحة «الأصناف» في الجدول
+    var list = [], parts2, z;
+    for (k = 0; k < all.length; k++) { parts2 = split(all[k].w); for (z = 0; z < parts2.length; z++) list.push({ s: all[k].n, c: all[k].c >= 0 ? SHOPS[all[k].c][0] : "", i: parts2[z] }); }
+    record({ name: name, items: list, a: "new", n: no, id: id, what: what, from: short(names), addr: addr, map: spot ? spot.join(",") : "", phone: local(phone) });
     setTimeout(function () { location.href = waUrl; }, cfg.sheet && !navigator.sendBeacon ? 700 : 0);
   }
   /* بعد الإرسال: رقم الطلب وحالته، وتبقى ظاهرة إن أعاد الهاتف تحميل الصفحة */
@@ -879,7 +891,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
       if (!r || !r.ok || sent !== mine) return;
       var ok = r.s === "تم", no = r.s === "انلغى";
       $("state").className = "msg " + (no ? "warn" : "good");
-      text($("state"), ok ? "تم توصيل طلبك. بالهناء والعافية!" : no ? "أُلغي هذا الطلب. اتصل بنا إن كان لديك سؤال." : "الحالة: بانتظار التوصيل");
+      text($("state"), ok ? "تم توصيل طلبك. بالهناء والعافية!" : no ? "أُلغي هذا الطلب. اتصل بنا إن كان لديك سؤال." : "الحالة: طلبك مسجّل");
       confirmed = true;
       if (!ok && !no) { text($("donet"), "تم تسجيل طلبك"); text($("donep"), "ليراه المندوب أسرع، تأكد من ضغط زر الإرسال في واتساب."); }
       if (!mine.n && r.n) { mine.n = r.n; show("doneno", true); text($("doneno"), "طلب رقم " + r.n); }
