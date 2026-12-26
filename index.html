@@ -116,13 +116,24 @@ a.send { color: #fff; }
 .dot { position: absolute; z-index: 2; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border: 2px solid #fff; border-radius: 50%; background: #2f6fd0; pointer-events: none; }
 .here { position: absolute; z-index: 2; left: 50%; top: 50%; width: 130px; margin: 9px 0 0 -65px; text-align: center; pointer-events: none; }
 .here span { display: inline-block; background: #1d2b45; color: #fff; border-radius: 12px; padding: 0 9px; font-size: 14px; font-weight: 600; }
-.sum { padding: 6px 16px; }
-.sum .r { padding: 12px 0; border-top: 1px solid #e3e8f0; }
-.sum .r:first-child { border-top: 0; }
-.sum .r:after { content: ""; display: table; clear: both; }
-.sum .k { color: #4b5870; font-size: 17px; }
-.sum .v { font-size: 20px; font-weight: 600; white-space: pre-line; word-wrap: break-word; }
-.sum .link { float: left; padding: 6px 4px; min-height: 40px; }
+.sum { padding: 8px 18px 10px; }
+.stop { position: relative; padding: 0 44px 18px 0; }
+.stop svg { position: absolute; right: 0; top: 1px; }
+.stop:before { content: ""; position: absolute; right: 14px; top: 37px; bottom: 2px; border-right: 4px dotted #8c98ac; }
+.stop b { display: block; font-size: 21px; font-weight: 700; line-height: 1.5; word-wrap: break-word; }
+.stop p { color: #4b5870; font-size: 18px; white-space: pre-line; word-wrap: break-word; }
+.stop.end { padding-bottom: 14px; }
+.stop.end:before { display: none; }
+.stop ul { list-style: none; margin: 2px 0 0; padding: 0; }
+.stop li { position: relative; padding-right: 20px; font-size: 20px; font-weight: 600; line-height: 1.6; word-wrap: break-word; }
+.stop li:before { content: ""; position: absolute; right: 3px; top: 13px; width: 8px; height: 8px; border-radius: 50%; background: #0f7a45; }
+.rest { min-height: 44px; margin-top: 6px; padding: 5px 16px; border: 2px solid #1d2b45; border-radius: 22px; background: #fff; font-size: 18px; font-weight: 700; line-height: 1.6; }
+.sum .ft { padding: 5px 0; overflow: hidden; }
+.sum .ft.one { border-top: 1px solid #e3e8f0; padding-top: 12px; }
+.sum .ft span { float: right; color: #4b5870; font-size: 18px; }
+.sum .ft b { float: left; font-size: 20px; font-weight: 700; }
+.sum .ft small { display: block; clear: both; color: #4b5870; font-size: 16px; }
+.sum .link { min-height: 44px; }
 .back { display: block; margin: 4px auto 6px; min-height: 48px; padding: 8px 18px; }
 .bar { padding: 8px 0 6px; background: #eef1f6; }
 .msg { border-radius: 14px; padding: 9px 14px; margin: 0 0 10px; font-size: 18px; }
@@ -295,7 +306,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
 
   var cfg = typeof CONFIG === "object" ? CONFIG : {}, m = /[?&]d=(\d+)/.exec(location.search);
   var driver = jo(cfg.driver) || jo(m && m[1]) || jo("0790802764");
-  var mem = load(), step = 1, waUrl = "", items = [], one = null, open = true, cat = -1, MAX = 3;
+  var mem = load(), step = 1, waUrl = "", items = [], one = null, open = true, cat = -1, MAX = 4;
   show("order", true);
   $("call1").href = $("call2").href = "tel:+" + driver;
 
@@ -356,7 +367,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
 
   /* الأجرة: دينار للمكان الأول، وزيادة لكل مكان إضافي */
   var price = cfg.price || 1, extra = cfg.extra || 0;
-  function money(v) { return v === 0.5 ? "نصف دينار" : v === 1 ? "دينار واحد" : v === 1.5 ? "دينار ونصف" : v === 2 ? "ديناران" : v + " دينار"; }
+  function money(v) { return v === 0.5 ? "نصف دينار" : v === 1 ? "دينار واحد" : v === 1.5 ? "دينار ونصف" : v === 2 ? "ديناران" : v === 2.5 ? "ديناران ونصف" : v + " دينار"; }
   function fee(n) { return price + extra * Math.max(0, n - 1); }
   text($("extra"), money(extra));
 
@@ -681,19 +692,54 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     for (k = 0; k < all.length; k++) names.push(all[k].n);
     return { all: all, names: names, addr: trim($("addr").value), phone: jo($("phone").value) };
   }
-  function drawSum() {
-    var d = data(), S = $("sum"), p = spotNow(), where = p ? (mode === "cur" ? "موقعي الحالي" : "المكان المحدد على الخريطة") : "";
-    S.innerHTML = "";
-    function row(k, v, to) {
-      var e = document.createElement("div"), a = document.createElement("div"), b = document.createElement("div");
-      e.className = "r"; a.className = "k"; b.className = "v"; text(a, k); text(b, v);
-      if (to) { var x = btn("تعديل", function () { go(to); }, "link"); x.setAttribute("aria-label", "تعديل " + k); e.appendChild(x); }
-      e.appendChild(a); e.appendChild(b); S.appendChild(e);
+  /* يقسم التفاصيل إلى أصناف: عند الفاصلة والسطر الجديد، وعند واو تسبق كمية ("وكيلو بصل").
+     "كيلو ونصف" و"كيلو و200 غرام" لا تُقسم. وعند الشك يبقى النص كما كُتب */
+  var UNITS = " كيلو كيلوين كيلوا غرام جرام وقية اوقية وقيتين لتر لترين دينار دينارين ديناران علبة علبتين علب كرتونة كرتونتين كرتونه ربطة ربطتين حبة حبتين حبات كيس كيسين اكياس قنينة قنينتين باكيت باكيتين رغيف رغيفين صحن صحنين ضمة ضمتين جرة زجاجة طبق طبقين وجبة وجبتين ساندويش ساندويشة ";
+  function isUnit(w) {
+    w = (w || "").replace(/[أإآ]/g, "ا").replace(/ه$/, "ة");
+    return /^[0-9\u0660-\u0669]/.test(w) || (w.length > 1 && (UNITS.indexOf(" " + w + " ") >= 0 || UNITS.indexOf(" " + w.replace(/^ب/, "") + " ") >= 0));
+  }
+  function split(t) {
+    var a = t.replace(/([0-9\u0660-\u0669])[,،]([0-9\u0660-\u0669])/g, "$1\u066B$2").split(/[،,؛;\n]/), out = [], i, k, w, cur, q, next;
+    for (i = 0; i < a.length; i++) {
+      w = trim(a[i]).split(/\s+/); cur = [];
+      for (k = 0; k < w.length; k++) {
+        if (cur.length && w[k].charAt(0) === "و" && !isUnit(cur[cur.length - 1])) {
+          q = w[k] === "و" ? w[k + 1] : w[k].slice(1); next = w[k] === "و" ? w[k + 2] : w[k + 1];
+          if (q && next && (isUnit(q) || (/^(نص|نصف|ربع|ثلث)$/.test(q) && isUnit(next)))) {
+            out.push(cur.join(" ")); cur = [];
+            if (w[k] === "و") continue;
+            w[k] = q;
+          }
+        }
+        cur.push(w[k]);
+      }
+      if (trim(cur.join(" "))) out.push(cur.join(" "));
     }
-    for (var k = 0; k < d.all.length; k++) row("من " + d.all[k].n, d.all[k].w, 1);
-    row("التوصيل إلى", where + (where && d.addr ? "\n" : "") + d.addr, 2);
-    row("رقم هاتفك", local(d.phone), 2);
-    row("أجرة التوصيل", money(fee(d.names.length)) + "، غير ثمن الأغراض");
+    return out;
+  }
+  var SHOP = '<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffc629"/><path d="M9 14l1.500-5h11l1.500 5M10 15v8h12v-8M8.500 14h15" fill="none" stroke="#1d2b45" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  var HOME = '<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0f7a45"/><path d="M8 16l8-7 8 7M10.500 15v8h11v-8" fill="none" stroke="#fff" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  /* الملخص: طريق من كل محل إلى البيت. حتى 6 أصناف تظهر كلها، والأكثر: أول 5 ثم «عرض الباقي» */
+  function drawSum() {
+    var d = data(), S = $("sum"), p = spotNow(), where = p ? (mode === "cur" ? "موقعي الحالي" : "المكان المحدد على الخريطة") : "", k;
+    S.innerHTML = "";
+    function put2(box, tag, t) { var e = document.createElement(tag); text(e, t); box.appendChild(e); return e; }
+    function stop(icon, name, cls) { var e = document.createElement("div"); e.className = "stop" + (cls || ""); e.innerHTML = icon; put2(e, "b", name); S.appendChild(e); return e; }
+    function foot(k, v, cls) { var e = document.createElement("div"); e.className = "ft" + (cls || ""); put2(e, "span", k); put2(e, "b", v); S.appendChild(e); return e; }
+    function list(box, a) {
+      var u = document.createElement("ul"), n = a.length > 6 ? 5 : a.length, i; box.appendChild(u);
+      for (i = 0; i < n; i++) put2(u, "li", a[i]);
+      if (n < a.length) {
+        var x = btn("عرض الباقي (" + (a.length - n) + ")", function () { for (var j = n; j < a.length; j++) put2(u, "li", a[j]); box.removeChild(x); }, "rest");
+        box.appendChild(x);
+      }
+    }
+    for (k = 0; k < d.all.length; k++) list(stop(SHOP, d.all[k].n), split(d.all[k].w));
+    var h = stop(HOME, where || d.addr, " end"); if (where && d.addr) put2(h, "p", d.addr);
+    foot("الهاتف", local(d.phone), " one");
+    put2(foot("أجرة التوصيل", money(fee(d.names.length))), "small", "غير ثمن الأغراض");
+    S.appendChild(btn("تعديل الطلب", function () { go(1); }, "link"));
   }
 
   $("order").onsubmit = function () {
@@ -715,6 +761,13 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     return false;
   };
 
+  // الجدول يقبل 120 حرفاً لأسماء المحلات: تُقصر الأسماء حتى لا يضيع آخرها (واتساب يبقى كاملاً)
+  function short(names) {
+    var t = names.join(" + "), n = names.length, a = [], i;
+    if (t.length <= 120) return t;
+    for (i = 0; i < n; i++) a.push(trim(names[i].slice(0, Math.floor((120 - 3 * (n - 1)) / n))));
+    return a.join(" + ");
+  }
   function finish(no, all, names, addr, phone) {
     var spot = spotNow(), k, what = [];
     // أقسام الرسالة، بينها سطر فارغ
@@ -736,7 +789,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     put("aa_draft", null); sent = { id: id, n: no, url: waUrl, t: new Date().getTime() }; put("aa_sent", sent);
     showSent(false); calm();
     setTimeout(track, 3500);
-    record({ a: "new", n: no, id: id, what: what, from: from, addr: addr, map: spot ? spot.join(",") : "", phone: local(phone) });
+    record({ a: "new", n: no, id: id, what: what, from: short(names), addr: addr, map: spot ? spot.join(",") : "", phone: local(phone) });
     setTimeout(function () { location.href = waUrl; }, cfg.sheet && !navigator.sendBeacon ? 700 : 0);
   }
   /* بعد الإرسال: رقم الطلب وحالته، وتبقى ظاهرة إن أعاد الهاتف تحميل الصفحة */
