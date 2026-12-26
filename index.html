@@ -100,7 +100,6 @@ a.send { color: #fff; }
 .done h2 { font-size: 30px; font-weight: 800; line-height: 1.35; margin-bottom: 6px; }
 .done p { margin-bottom: 14px; }
 .unloc { display: block; margin: -4px auto 0; min-height: 44px; }
-@media (min-height: 600px) { .bar { position: -webkit-sticky; position: sticky; bottom: 0; } }
 @media (max-width: 350px) { h1 { font-size: 30px; } }
 @media (prefers-reduced-motion: no-preference) {
   .sc { -webkit-animation: ride 1.1s cubic-bezier(.2,.8,.3,1) both; animation: ride 1.1s cubic-bezier(.2,.8,.3,1) both; }
@@ -522,7 +521,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     save(mem);
 
     show("order", false); show("done", true); window.scrollTo(0, 0);
-    text($("donet"), "جارٍ تجهيز طلبك..."); show("doneb", false); show("doneno", false); show("state", false);
+    calm(); text($("donet"), "جارٍ تجهيز طلبك..."); show("doneb", false); show("doneno", false); show("state", false);
     withNumber(function (no) { finish(no, names, what, addr, phone); });
     return false;
   };
@@ -542,12 +541,15 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     waUrl = "https://wa.me/" + driver + "?text=" + encodeURIComponent(msg);
     var id = new Date().getTime().toString(36) + Math.random().toString(36).slice(2, 10);
     put("aa_draft", null); sent = { id: id, n: no, url: waUrl, t: new Date().getTime() }; put("aa_sent", sent);
-    showSent(false);
+    showSent(false); calm();
     setTimeout(track, 3500);
     record({ a: "new", n: no, id: id, what: what, from: from, addr: addr, map: spot ? spot.join(",") : "", phone: local(phone) });
     setTimeout(function () { location.href = waUrl; }, cfg.sheet && !navigator.sendBeacon ? 700 : 0);
   }
   /* بعد الإرسال: رقم الطلب وحالته، وتبقى ظاهرة إن أعاد الهاتف تحميل الصفحة */
+  // ضغطة ثانية سريعة على «أرسل» يجب ألا تصيب زراً في الشاشة التالية
+  var calmT = 0;
+  function calm() { $("done").style.pointerEvents = "none"; clearTimeout(calmT); calmT = setTimeout(function () { $("done").style.pointerEvents = ""; }, 900); }
   function showSent(back) {
     show("order", false); show("done", true); show("doneb", true); show("state", false);
     $("again").href = sent.url;
