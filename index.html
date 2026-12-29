@@ -826,7 +826,8 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     chg(h, "العنوان", function () { change(2, "addr"); });
     chg(foot("الاسم", d.name, " one"), "الاسم", function () { change(2, "name"); });
     chg(foot("الهاتف", local(d.phone)), "رقم الهاتف", function () { change(2, "phone"); });
-    put2(foot("أجرة التوصيل", money(fee(d.names.length))), "small", "غير ثمن الأغراض");
+    foot("أجرة التوصيل", money(fee(d.names.length)));
+    put2(foot("ثمن الأغراض", "حسب الفاتورة"), "small", "تدفعه للمندوب عند الاستلام، نقداً أو بتحويل كليك.");
   }
 
   $("order").onsubmit = function () {
