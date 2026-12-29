@@ -36,6 +36,8 @@ button:focus:not(:focus-visible) { outline: none; }
 .seg { margin-bottom: 8px; }
 .seg button { min-height: 46px; padding: 6px 2px; font-size: 17px; border-color: #b9c8d2; }
 .nav { margin-bottom: 8px; }
+.nav button { font-size: 17px; padding-right: 4px; padding-left: 4px; }
+#vis .shop span { color: #435865; font-size: 16px; }
 .nav .on, .seg .on { background: #1d2b45; border-color: #1d2b45; color: #fff; }
 .card { background: #fff; border-radius: 20px; padding: 16px 14px; margin-bottom: 12px; }
 .what { font-size: 23px; font-weight: bold; line-height: 1.4; margin: 0 0 4px; white-space: pre-line; word-wrap: break-word; }
@@ -93,15 +95,24 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     <button type="submit">دخول</button>
   </form>
   <div id="main" class="hide">
-    <div class="row w2 nav">
+    <div class="row w3 nav">
       <span><button type="button" id="n0"></button></span>
       <span><button type="button" id="n1">الداشبورد</button></span>
+      <span><button type="button" id="n2">الزوار</button></span>
     </div>
     <div id="orders">
       <div id="toast" class="toast hide" role="status"></div>
       <div id="bell" class="card hide"><p class="what" id="bellt"></p><p class="line" id="bellp"></p><div id="bellb"></div></div>
       <div id="list"></div>
       <div id="bellon" class="hide" style="text-align:center"></div>
+    </div>
+    <div id="vis" class="hide">
+      <div class="row w4 seg" id="vseg"></div>
+      <div class="card"><p class="herot" id="vtitle"></p><p class="hero" id="vnum"></p><p class="mut" id="vsub"></p><div class="row w2 kpi" id="vkpi"></div></div>
+      <div class="card"><h2>إلى أين وصلوا</h2><div id="vfun"></div><p class="line" id="vdrop" style="margin-top:12px"></p></div>
+      <div class="card"><h2>على ماذا يضغطون</h2><div id="vcl"></div></div>
+      <div class="card"><h2>من أين جاؤوا</h2><div id="vsrc"></div></div>
+      <div class="card"><h2>آخر الزيارات</h2><div id="vlog"></div></div>
     </div>
     <div id="dash" class="hide">
       <div class="row w4 seg" id="seg"></div>
@@ -254,7 +265,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     var a = [], i, l = $("list");
     for (i = 0; i < orders.length; i++) if (live(orders[i])) a.push(orders[i]);
     a.sort(function (p, q) { return q.t - p.t; }); // الأحدث أولاً
-    text($("n0"), "طلبات اليوم (" + a.length + ")");
+    text($("n0"), "الطلبات (" + a.length + ")");
     l.innerHTML = "";
     if (!a.length) l.appendChild(el("div", "card empty", loaded ? "لا توجد طلبات اليوم." : "جارٍ تحميل الطلبات..."));
     for (i = 0; i < a.length; i++) l.appendChild(card(a[i]));
@@ -392,11 +403,71 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     navigator.serviceWorker.addEventListener("message", function (e) { if (e.data === "order") refresh(); });
   }
 
+  /* ---------- الزوار ---------- */
+  var ST = ["", "فتحوا الصفحة", "اختاروا المحل", "كتبوا الطلب", "وصلوا إلى خطوة العنوان", "وصلوا إلى الملخص", "أكّدوا الطلب"];
+  var LEFT = ["", "فتح الصفحة فقط", "اختيار المحل", "كتابة الطلب", "خطوة العنوان والهاتف", "الملخص قبل التأكيد"];
+  var vis = null, vper = [0, 1], vbusy = false;
+  function loadVis() {
+    if (vbusy || !key) return; vbusy = true;
+    api({ a: "visits" }, function (r) { vbusy = false; if (r && r.ok) { vis = r.v; skew = r.now - new Date().getTime(); } else if (!vis) { text($("vsub"), "تعذّر تحميل الزيارات. حاول بعد قليل."); return; } drawVis(); });
+  }
+  function dur(s) { return s < 60 ? s + " ثانية" : Math.round(s / 60) + " دقيقة"; }
+  function people(n) { return n === 0 ? "لا أحد" : n === 1 ? "زائر واحد" : n === 2 ? "زائران" : n + (n <= 10 ? " زوار" : " زائراً"); }
+  function rank(box, list, max, none, pct) { // list: [اسم، عدد]
+    box.innerHTML = ""; if (!list.length) box.appendChild(el("p", "mut", none));
+    for (var i = 0; i < list.length; i++) {
+      var w = el("div", "shop"), tr = el("div"), f = el("i"), b = el("b", "", list[i][1] + " ");
+      if (pct) b.appendChild(el("span", "", "(" + Math.round(list[i][1] / max * 100) + "%)"));
+      w.appendChild(b); w.appendChild(document.createTextNode(list[i][0])); f.style.width = (max ? list[i][1] / max * 100 : 0) + "%"; tr.appendChild(f); w.appendChild(tr); box.appendChild(w);
+    }
+  }
+  function drawVis() {
+    var segs = [["اليوم", 0, 1], ["أمس", 1, 1], ["7 أيام", 0, 7], ["30 يوماً", 0, 30]], i, j, k;
+    $("vseg").innerHTML = "";
+    for (i = 0; i < segs.length; i++) (function (g) {
+      var sp = el("span"), on = g[1] === vper[0] && g[2] === vper[1], b = btn(on ? "on" : "", g[0], function () { vper = [g[1], g[2]]; drawVis(); });
+      b.setAttribute("aria-pressed", on ? "true" : "false"); sp.appendChild(b); $("vseg").appendChild(sp);
+    })(segs[i]);
+    text($("vtitle"), "زوار الرابط: " + (vper[1] > 1 ? "آخر " + (vper[1] === 7 ? "7 أيام" : "30 يوماً") : dayName(vper[0])));
+    if (!vis) { text($("vnum"), "…"); return; }
+    var last = dayNo(now()) - vper[0], first = last - vper[1] + 1, a = [], who = {}, n = 0, fresh = 0, call = 0, sec = 0, at = [0, 0, 0, 0, 0, 0, 0], cl = {}, sr = {}, o;
+    for (i = 0; i < vis.length; i++) { j = dayNo(vis[i][0]); if (j >= first && j <= last && !vis[i][10]) a.push(vis[i]); } // من عاد ليتابع طلبه لا يُحسب
+    for (i = 0; i < a.length; i++) {
+      o = a[i]; if (!who["$" + o[9]]) { who["$" + o[9]] = 1; n++; if (o[3]) fresh++; }
+      at[o[4]]++; call += o[6]; sec += o[5]; sr["$" + o[1]] = (sr["$" + o[1]] || 0) + 1;
+      try { k = JSON.parse(o[8]); for (j in k) if (k.hasOwnProperty(j)) cl["$" + j] = (cl["$" + j] || 0) + 1; } catch (e) {} // كم زيارة ضغطت، لا كم ضغطة
+    }
+    function top(m, lim) { var r = [], q; for (q in m) if (m.hasOwnProperty(q)) r.push([q.slice(1), m[q]]); r.sort(function (x, y) { return y[1] - x[1]; }); return r.slice(0, lim); }
+    var V = a.length;
+    text($("vnum"), n); text($("vsub"), V === n ? "كل واحد زار مرة واحدة" : "عدد الزيارات: " + V); if (!V) text($("vsub"), "لا توجد زيارات في هذه الفترة.");
+    var K = $("vkpi"); K.innerHTML = "";
+    K.appendChild(kpi("أكّدوا الطلب", at[6] + (V ? " (" + Math.round(at[6] / V * 100) + "%)" : ""))); K.appendChild(kpi("ضغطوا زر الاتصال", call));
+    K.appendChild(kpi("متوسط مدة الزيارة", V ? dur(Math.round(sec / V)) : "-")); K.appendChild(kpi("زوار جدد", fresh));
+    var f = [], sum = 0, worst = 1; for (i = 6; i > 0; i--) { sum += at[i]; f.unshift([ST[i], sum]); }
+    rank($("vfun"), V ? f : [], V, "لا توجد زيارات في هذه الفترة.", true);
+    for (i = 2; i < 6; i++) if (at[i] > at[worst]) worst = i;
+    text($("vdrop"), at[worst] ? "أكثر مكان يتركون عنده: " + LEFT[worst] + " (" + people(at[worst]) + ")." : "");
+    var c = top(cl, 12); rank($("vcl"), c, V, "لا توجد ضغطات بعد.", true);
+    rank($("vsrc"), top(sr, 6), V, "لا توجد زيارات في هذه الفترة.", true);
+    var L = $("vlog"); L.innerHTML = ""; a.sort(function (x, y) { return y[0] - x[0]; });
+    if (!V) L.appendChild(el("p", "mut", "لا توجد زيارات في هذه الفترة."));
+    for (i = 0; i < V && i < 25; i++) {
+      o = a[i]; var d = el("div", "item");
+      if (o[4] === 6 || o[6]) d.appendChild(el("span", "st", o[4] === 6 ? "أكّد الطلب" : "اتصل"));
+      d.appendChild(el("b", "", o[4] === 6 ? "أتمّ الطلب" : "توقف عند: " + LEFT[o[4]]));
+      d.appendChild(el("p", "mut", (o[7] ? "آخر حركة: " + o[7] + "، " : "") + "بقي " + dur(o[5])));
+      d.appendChild(el("p", "mut", (vper[1] > 1 ? dayName(dayNo(now()) - dayNo(o[0])) + "، " : "") + clock(o[0]) + "، " + o[1] + "، " + o[2]));
+      L.appendChild(d);
+    }
+  }
+
   function draw() { alertNew(); drawOrders(); drawDash(); }
-  function go(p) { page = p; show("orders", !p); show("dash", !!p); $("n0").className = p ? "" : "on"; $("n1").className = p ? "on" : ""; window.scrollTo(0, 0); }
+  function go(p) { page = p; show("orders", p === 0); show("dash", p === 1); show("vis", p === 2); for (var i = 0; i < 3; i++) $("n" + i).className = i === p ? "on" : ""; window.scrollTo(0, 0); if (p === 2) { drawVis(); loadVis(); } }
   function start() { show("login", false); show("main", true); go(page); draw(); refresh(); }
   $("n0").onclick = function () { go(0); };
   $("n1").onclick = function () { go(1); };
+  $("n2").onclick = function () { go(2); };
+  setInterval(function () { if (!document.hidden && page === 2) loadVis(); }, 60000);
   $("login").onsubmit = function () { key = $("code").value.replace(/\s/g, ""); if (key) { err(""); location.hash = key; start(); } return false; };
   if (!url) { err("لم يُضف رابط الجدول في ملف config.js"); return; }
   if (key) start(); else login("");
