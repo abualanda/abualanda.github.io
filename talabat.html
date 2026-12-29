@@ -77,10 +77,11 @@ label { display: block; font-size: 22px; font-weight: bold; margin-bottom: 8px; 
 input { display: block; width: 100%; font-family: inherit; font-size: 20px; border: 2px solid #8399a8; border-radius: 14px; padding: 11px 12px; margin-bottom: 10px; direction: ltr; }
 @media (min-width: 960px) {
   .in, .wrap { max-width: 1120px; }
-  .nav { display: none; }
-  #orders, #dash { display: block !important; float: right; }
-  #orders { width: 42%; padding-left: 16px; }
-  #dash { width: 58%; }
+  #orders { display: block !important; float: right; width: 42%; padding-left: 16px; }
+  .nav { float: left; width: 58%; margin: 0 0 8px; }
+  .nav > span:first-child { display: none; }
+  .nav > span { width: 50%; }
+  #dash, #vis { float: left; clear: left; width: 58%; }
   #main:after { content: ""; display: table; clear: both; }
 }
 </style>
@@ -462,7 +463,8 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   }
 
   function draw() { alertNew(); drawOrders(); drawDash(); }
-  function go(p) { page = p; show("orders", p === 0); show("dash", p === 1); show("vis", p === 2); for (var i = 0; i < 3; i++) $("n" + i).className = i === p ? "on" : ""; window.scrollTo(0, 0); if (p === 2) { drawVis(); loadVis(); } }
+  function go(p) { if (!p && window.matchMedia && matchMedia("(min-width: 960px)").matches) p = 1; page = p; // على الكمبيوتر: الطلبات ظاهرة دائماً بجانب اللوحة
+    show("orders", p === 0); show("dash", p === 1); show("vis", p === 2); for (var i = 0; i < 3; i++) $("n" + i).className = i === p ? "on" : ""; window.scrollTo(0, 0); if (p === 2) { drawVis(); loadVis(); } }
   function start() { show("login", false); show("main", true); go(page); draw(); refresh(); }
   $("n0").onclick = function () { go(0); };
   $("n1").onclick = function () { go(1); };
