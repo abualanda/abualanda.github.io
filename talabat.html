@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="طلبات">
 <title>لوحة الطلبات</title>
 <link rel="icon" href="icon-192.png">
+<link rel="manifest" href="talabat.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
 @font-face { font-family: Baloo; font-weight: 400 800; font-display: swap; src: url(font-la.woff2) format("woff2"); unicode-range: U+20-7E, U+A0-FF, U+2013-2026; }
@@ -98,7 +99,9 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     </div>
     <div id="orders">
       <div id="toast" class="toast hide" role="status"></div>
+      <div id="bell" class="card hide"><p class="what" id="bellt"></p><p class="line" id="bellp"></p><div id="bellb"></div></div>
       <div id="list"></div>
+      <div id="bellon" class="hide" style="text-align:center"></div>
     </div>
     <div id="dash" class="hide">
       <div class="row w4 seg" id="seg"></div>
@@ -172,7 +175,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
       if (r && r.error === "key") { try { localStorage.removeItem("aa_key"); } catch (e) {} login("الرمز غير صحيح. اطلب الرابط من جديد."); return; }
       if (!r || !r.ok) { err("لا يوجد اتصال. قد تكون الأرقام المعروضة قديمة."); return; }
       try { localStorage.setItem("aa_key", key); } catch (e) {}
-      err(""); skew = r.now - new Date().getTime();
+      err(""); startBell(); skew = r.now - new Date().getTime();
       text($("sub"), "آخر تحديث " + clock(now()));
       var s = JSON.stringify(r.orders) + Math.floor(r.now / 6e4);
       if (s === raw) return;
@@ -331,6 +334,62 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
       L.appendChild(d);
     })(s.list[i]);
     if (s.list.length > lim) L.appendChild(btn("", "عرض الكل (" + s.list.length + ")", function () { all = true; drawDash(); }));
+  }
+
+  /* ---------- تنبيهات الهاتف: تصل واللوحة مغلقة ---------- */
+  var sub = null, busy = false, tested = "";
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var can = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  function bell(title, p, label, fn) { // بطاقة واضحة أعلى الطلبات إلى أن يعمل التنبيه
+    text($("bellt"), title); text($("bellp"), p); $("bellb").innerHTML = "";
+    if (label) $("bellb").appendChild(btn("done", label, fn));
+    show("bell", true); show("bellon", false);
+  }
+  function drawBell() {
+    if (busy) return;
+    if (sub) {
+      show("bell", false); $("bellon").innerHTML = "";
+      $("bellon").appendChild(el("p", "mut", tested || "التنبيهات تعمل على هذا الهاتف."));
+      $("bellon").appendChild(btn("link", "جرّب التنبيه", function () {
+        tested = "جارٍ الإرسال..."; drawBell();
+        api({ a: "push", d: "test", ep: sub.endpoint }, function (r) { tested = r && r.p ? "أُرسل التنبيه. يجب أن يصلك الآن." : "لم يُرسل التنبيه. حاول مرة أخرى."; drawBell(); });
+      }));
+      show("bellon", true); return;
+    }
+    if (!can) {
+      if (ios) bell("فعّل تنبيه الطلبات", "على الآيفون: اضغط زر المشاركة في سفاري، ثم «إضافة إلى الشاشة الرئيسية»، وافتح اللوحة من الأيقونة الجديدة.");
+      else bell("المتصفح لا يدعم التنبيهات", "افتح اللوحة من متصفح كروم.");
+    } else if (Notification.permission === "denied") bell("التنبيهات محظورة", "اسمح بالإشعارات لهذا الموقع من إعدادات المتصفح، ثم افتح اللوحة من جديد.");
+    else bell("فعّل تنبيه الطلبات", "يصلك تنبيه على الهاتف مع كل طلب، حتى واللوحة مغلقة.", "تفعيل التنبيهات", turnOn);
+  }
+  function bytes(q) { var s = atob(q.replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(s.length), i; for (i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+  function save(s) { return new Promise(function (ok, no) { api({ a: "push", d: "on", ep: s.endpoint }, function (r) { if (r && r.ok) ok(s); else no(new Error("save")); }); }); }
+  function subscribe() {
+    return new Promise(function (ok, no) { api({ a: "push", d: "key" }, function (r) { if (r && r.q) ok(r.q); else no(new Error("key")); }); }).then(function (q) {
+      return navigator.serviceWorker.ready.then(function (reg) {
+        var o = { userVisibleOnly: true, applicationServerKey: bytes(q) };
+        return reg.pushManager.subscribe(o).catch(function () { // اشتراك قديم بمفتاح آخر
+          return reg.pushManager.getSubscription().then(function (s) { return s && s.unsubscribe(); }).then(function () { return reg.pushManager.subscribe(o); });
+        });
+      });
+    }).then(save);
+  }
+  function turnOn() {
+    Notification.requestPermission().then(function (p) { // يجب أن يُطلب الإذن فور الضغطة
+      if (p !== "granted") { drawBell(); return; }
+      busy = true; bell("جارٍ التفعيل...", "");
+      return subscribe().then(function (s) { busy = false; sub = s; tested = ""; drawBell(); $("bellon").lastChild.onclick(); }, function () { busy = false; bell("لم يكتمل التفعيل", "تأكد من الإنترنت وحاول مرة أخرى.", "حاول مرة أخرى", turnOn); });
+    });
+  }
+  var bellReady = false;
+  function startBell() {
+    if (bellReady) return; bellReady = true;
+    if (!can) { drawBell(); return; }
+    navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) {
+      if (!s || Notification.permission !== "granted") { drawBell(); return; }
+      return save(s).then(function () { sub = s; drawBell(); }, function () { drawBell(); }); // نعيد تسجيله في كل مرة احتياطاً
+    }).catch(drawBell);
+    navigator.serviceWorker.addEventListener("message", function (e) { if (e.data === "order") refresh(); });
   }
 
   function draw() { alertNew(); drawOrders(); drawDash(); }

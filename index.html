@@ -238,6 +238,7 @@ a.send { color: #fff; }
   </form>
 
   <div id="done" class="card done hide">
+    <div id="tick" class="hide"><svg width="84" height="84" viewBox="0 0 84 84" style="display:block;margin:4px auto 10px" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#0f7a45"/><path d="M24 43l13 13 24-26" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <p class="no hide" id="doneno"></p>
     <h2 id="donet">بقيت خطوة واحدة</h2>
     <p id="state" class="msg good hide" role="status"></p>
@@ -698,13 +699,26 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   $("name").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { $("phone").focus(); return false; } };
   openCat(-1); drawPlaces();
 
-  // بنسجل الطلب بالجدول بالخلفية. إذا ما زبط، الواتساب بيضل شغال عادي
-  function record(o) {
-    if (!cfg.sheet) return;
-    var body = JSON.stringify(o);
-    try { if (navigator.sendBeacon && navigator.sendBeacon(cfg.sheet, body)) return; } catch (e) {}
-    try { var x = new XMLHttpRequest(); x.open("POST", cfg.sheet); x.setRequestHeader("Content-Type", "text/plain;charset=utf-8"); x.send(body); } catch (e) {}
+  /* يسجل الطلب وينتظر التأكيد من الجدول. cb(الرد) أو cb(null) إن لم يصل رد بعد محاولتين.
+     المعرّف نفسه في المحاولتين، فلا يتكرر الطلب */
+  function record(o, cb) {
+    var body = JSON.stringify(o), tries = 0, ended = false;
+    function end(r) { if (!ended) { ended = true; unsent = null; cb(r); } }
+    function send() {
+      var x = new XMLHttpRequest(), fin = false;
+      function done(r) { if (fin) return; fin = true; if (r && r.ok) end(r); else if (++tries < 2 && !(r && r.error && r.error !== "busy")) setTimeout(send, 800); else end(null); }
+      x.open("POST", cfg.sheet); x.timeout = 14000;
+      x.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
+      x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) {} done(r); };
+      x.onerror = x.ontimeout = function () { done(null); };
+      x.send(body);
+    }
+    if (!cfg.sheet) { end(null); return; }
+    unsent = body; send();
   }
+  // أغلق الزبون الصفحة قبل وصول التأكيد: نرسل نسخة أخيرة
+  var unsent = null;
+  window.addEventListener("pagehide", function () { if (unsent) try { navigator.sendBeacon(cfg.sheet, unsent); } catch (e) {} });
 
   /* الخطوات: 1 الطلب، 2 الموقع، 3 الملخص والتأكيد */
   var stepAt = 0, hold = 0;
@@ -718,7 +732,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     if (!quiet) try { history.pushState({ s: n }, ""); } catch (e) {}
     window.scrollTo(0, 0);
     show("c-addr", !(editing && editing.part === "phone")); show("c-phone", !(editing && editing.part === "addr"));
-    if (n === 2 && !(editing && editing.part === "phone")) { loadMap(); drawLoc(); }
+    if (n === 2 && !(editing && editing.part === "phone")) { loadMap(); if (mode === "cur" && !cur && geo === "") locate(); else drawLoc(); } // إذن الموقع يُطلب هنا فقط، حيث يفهم الزبون سببه
     if (n === 3) { askNumber(); drawSum(); }
   }
   /* تعديل بند من الملخص: يُفتح البند وحده، ثم «حفظ التعديل» يعود إلى الملخص، و«رجوع» يلغي التغيير */
@@ -829,8 +843,9 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     if (navigator.onLine === false) return false;
 
     show("order", false); show("done", true); document.body.className = ""; window.scrollTo(0, 0);
-    calm(); text($("donet"), "جارٍ تجهيز طلبك..."); show("doneb", false); show("doneno", false); show("state", false);
-    withNumber(function (no) { finish(no, d.all, d.names, d.addr, d.phone, d.name); });
+    calm(); text($("donet"), "جارٍ إرسال طلبك..."); show("doneb", false); show("doneno", false); show("state", false);
+    var ready1 = no; no = 0; try { localStorage.removeItem("aa_no"); } catch (e) {}
+    finish(ready1, d.all, d.names, d.addr, d.phone, d.name); // لا ننتظر الرقم: الجدول يعطيه مع التأكيد
     return false;
   };
 
@@ -844,7 +859,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   function finish(no, all, names, addr, phone, name) {
     var spot = spotNow(), k, what = [];
     // أقسام الرسالة، بينها سطر فارغ
-    var from = names.join(" + "), m = [no ? "طلب رقم " + no : "طلب جديد"];
+    var from = names.join(" + "), m = [""];
     for (k = 0; k < all.length; k++) {
       what.push(all[k].w);
       if (all.length > 1) m.push((k + 1) + ". " + all[k].w + "\nمن: " + all[k].n);
@@ -856,18 +871,22 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     m.push("الاسم:\n" + name);
     m.push("الهاتف:\n" + local(phone));
     m.push("أجرة التوصيل:\n" + money(fee(names.length)));
+    function wa(n) { m[0] = n ? "طلب رقم " + n : "طلب جديد";
     var msg = m.join("\n\n").replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, "").replace(/(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "$1"); // رمز تعبيري مقطوع يعطل الرابط
 
-    waUrl = "https://wa.me/" + driver + "?text=" + encodeURIComponent(msg);
+    waUrl = "https://wa.me/" + driver + "?text=" + encodeURIComponent(msg); }
+    wa(no);
     var id = new Date().getTime().toString(36) + Math.random().toString(36).slice(2, 10);
     put("aa_draft", null); sent = { id: id, n: no, url: waUrl, t: new Date().getTime() }; put("aa_sent", sent);
-    showSent(false); calm();
-    setTimeout(track, 3500);
     // كل صنف مع محله ونوعه، لصفحة «الأصناف» في الجدول
     var list = [], parts2, z;
     for (k = 0; k < all.length; k++) { parts2 = split(all[k].w); for (z = 0; z < parts2.length; z++) list.push({ s: all[k].n, c: all[k].c >= 0 ? SHOPS[all[k].c][0] : "", i: parts2[z] }); }
-    record({ name: name, items: list, a: "new", n: no, id: id, what: what, from: short(names), addr: addr, map: spot ? spot.join(",") : "", phone: local(phone) });
-    setTimeout(function () { location.href = waUrl; }, cfg.sheet && !navigator.sendBeacon ? 700 : 0);
+    record({ name: name, items: list, a: "new", n: no, id: id, what: what, from: short(names), addr: addr, map: spot ? spot.join(",") : "", phone: local(phone) }, function (r) {
+      if (r && r.n) { sent.n = r.n; wa(r.n); sent.url = waUrl; }
+      if (r && r.p > 0) { sent.p = 1; put("aa_sent", sent); showSent(false); calm(); return; } // وصل التنبيه إلى المندوب: انتهى دور الزبون
+      put("aa_sent", sent); showSent(false); calm(); if (r) setTimeout(track, 3500);
+      location.href = waUrl; // لا تنبيه: يبقى واتساب هو الطريق
+    });
   }
   /* بعد الإرسال: رقم الطلب وحالته، وتبقى ظاهرة إن أعاد الهاتف تحميل الصفحة */
   // ضغطة ثانية سريعة على «أرسل» يجب ألا تصيب زراً في الشاشة التالية
@@ -877,6 +896,8 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     show("order", false); show("done", true); show("doneb", true); show("state", false);
     $("again").href = sent.url;
     show("doneno", !!sent.n); text($("doneno"), "طلب رقم " + sent.n);
+    show("again", !sent.p); show("tick", !!sent.p);
+    if (sent.p) { text($("donet"), "وصلنا طلبك"); text($("donep"), "سيتواصل معك المندوب قريباً. لا يلزمك أي خطوة أخرى."); return; }
     text($("donet"), back ? "هل ضغطت زر الإرسال في واتساب؟" : "بقيت خطوة واحدة");
     text($("donep"), back ? "إن لم تضغطه بعد، فافتح واتساب واضغط الإرسال." : "اضغط زر الإرسال داخل واتساب، وانتظر رد المندوب.");
   }
@@ -893,9 +914,9 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
       $("state").className = "msg " + (no ? "warn" : "good");
       text($("state"), ok ? "تم توصيل طلبك. بالهناء والعافية!" : no ? "أُلغي هذا الطلب. اتصل بنا إن كان لديك سؤال." : "الحالة: طلبك مسجّل");
       confirmed = true;
-      if (!ok && !no) { text($("donet"), "تم تسجيل طلبك"); text($("donep"), "ليراه المندوب أسرع، تأكد من ضغط زر الإرسال في واتساب."); }
+      if (!ok && !no && !mine.p) { text($("donet"), "تم تسجيل طلبك"); text($("donep"), "ليراه المندوب أسرع، تأكد من ضغط زر الإرسال في واتساب."); }
       if (!mine.n && r.n) { mine.n = r.n; show("doneno", true); text($("doneno"), "طلب رقم " + r.n); }
-      if (ok || no) { show("again", false); show("donep", false); text($("donet"), ok ? "وصل طلبك" : "الطلب ملغى"); put("aa_sent", null); clearInterval(timer); }
+      if (ok || no) { show("tick", ok); show("again", false); show("donep", false); text($("donet"), ok ? "وصل طلبك" : "الطلب ملغى"); put("aa_sent", null); clearInterval(timer); }
     };
     x.send(JSON.stringify({ a: "status", id: mine.id }));
   }
@@ -914,7 +935,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     }
   }
   ready = true;
-  if (!sent) { go(1, true); clearTimeout(hold); $("order").style.pointerEvents = ""; locate(); } // نطلب السماح بالموقع فور فتح الرابط
+  if (!sent) { go(1, true); clearTimeout(hold); $("order").style.pointerEvents = ""; }
 })();
 </script>
 </body>
