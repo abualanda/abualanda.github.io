@@ -324,13 +324,23 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
 
   /* علامة الصح على كل خطوة خلصت */
   function mark(id, ok) { $(id).className = "card" + (ok ? " ok" : ""); }
+  /* علامة الصح ورسالة الخطأ وزر «متابعة» تتبع القاعدة نفسها: حرفان على الأقل */
+  function full(t) { return trim(t).length > 1; }
+  function say() { // نص الخطأ يناسب ما في الخانة: فارغة أو قصيرة
+    var a = trim($("addr").value), n = trim($("name").value), w = trim($("what").value);
+    text($("e-what"), w ? "التفاصيل قصيرة. اكتب حرفين على الأقل" : "اكتب تفاصيل طلبك");
+    text($("e-addr"), byMap() ? "حرّك الخريطة حتى يصبح الدبوس فوق بيتك داخل أبو علندا" : a ? "العنوان قصير. اكتب حرفين على الأقل" : "اكتب رقم العمارة والطابق، أو أقرب معلم معروف");
+    text($("e-name"), n ? "الاسم قصير. اكتب حرفين على الأقل" : "اكتب اسمك");
+    text($("e-phone"), trim($("phone").value) ? "الرقم غير مكتمل. يجب أن يبدأ بـ 07 ويتكون من 10 أرقام" : "اكتب رقم هاتفك");
+  }
   function check() {
+    say();
     var w = trim($("what").value), f = one || trim($("from").value), a = trim($("addr").value), p = jo($("phone").value);
-    mark("c-what", w); mark("c-from", f); mark("c-addr", byMap() ? pinned() : a); mark("c-phone", p && trim($("name").value));
+    mark("c-what", full(w)); mark("c-from", f); mark("c-addr", byMap() ? pinned() : full(a)); mark("c-phone", p && full($("name").value));
     if (trim($("name").value).length > 1) show("e-name", false);
-    if (w) show("e-what", false);
+    if (full(w)) show("e-what", false);
     if (f) show("e-from", false);
-    if (byMap() ? pinned() : a) show("e-addr", false);
+    if (byMap() ? pinned() : full(a)) show("e-addr", false);
     if (p) show("e-phone", false);
     // «إضافة طلب آخر» تظهر تحت التفاصيل بعد اكتمال الطلب الحالي
     show("more", items.length + (open ? 1 : 0) < MAX && (open ? !!f && w.length > 1 : items.length > 0));
@@ -699,7 +709,6 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
       $("ways").className = "two" + (mapState === "fail" ? " hide" : ""); show("modes", false); show("addrq", false); show("write", way === "write"); $("addr").setAttribute("aria-label", "اكتب مكانك بالتفصيل");
       $("w-write").className = way === "write" ? "on" : ""; $("w-map").className = way === "map" ? "on" : "";
       $("w-write").setAttribute("aria-pressed", way === "write" ? "true" : "false"); $("w-map").setAttribute("aria-pressed", way === "map" ? "true" : "false");
-      text($("e-addr"), way === "map" ? "حرّك الخريطة حتى يصبح الدبوس فوق بيتك داخل أبو علندا" : "اكتب رقم العمارة والطابق، أو أقرب معلم معروف");
       if ($("mapbox").parentNode.className !== "blind") { var w = document.createElement("div"); w.className = "blind"; $("mapbox").parentNode.insertBefore(w, $("mapbox")); w.appendChild($("locmsg")); w.appendChild($("mapbox")); }
     }
     locWords();
@@ -720,7 +729,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   $("what").oninput = function () { lightItems(); check(); };
   $("from").oninput = function () { drawHits(); check(); };
   $("from").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { addTyped(); return false; } };
-  $("addr").oninput = $("phone").oninput = $("name").oninput = check;
+  $("addr").oninput = $("phone").oninput = $("name").oninput = $("addr").onchange = $("phone").onchange = $("name").onchange = check; // onchange: التعبئة التلقائية
   $("name").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { $("phone").focus(); return false; } };
   openCat(-1); drawPlaces();
 
@@ -786,7 +795,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   $("back").onclick = function () { if (window.history.state && history.state.s === step) history.back(); else if (editing) { endEdit(); go(3, true); } else go(step - 1, true); };
 
   function valid(list) {
-    var first = null;
+    var first = null; say();
     for (var i = 0; i < list.length; i++) { show("e-" + list[i][0], list[i][1]); if (list[i][1] && !first) first = list[i][0]; }
     if (!first) return true;
     if (first === "phone" || first === "name") phoneMode(false);
