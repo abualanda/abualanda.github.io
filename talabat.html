@@ -21,6 +21,9 @@ body { margin: 0; background: #eef1f6; color: #1d2b45; font-family: Baloo, -appl
 .hide { display: none !important; }
 p, h1, h2 { margin: 0; }
 .top { background: #ffc629; color: #1d2b45; padding: 14px 14px 12px; }
+.in { position: relative; }
+.top button { position: absolute; left: 0; top: 0; width: auto; min-height: 44px; padding: 6px 14px; font-size: 16px; background: none; }
+.two > span { width: 50% !important; }
 .in, .wrap { max-width: 600px; margin: 0 auto; }
 h1 { font-size: 24px; line-height: 1.35; }
 .top p { color: #1d2b45; font-size: 16px; }
@@ -87,7 +90,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
 </style>
 </head>
 <body>
-<div class="top"><div class="in"><h1>توصيل أبو علندا</h1><p id="sub" role="status"></p></div></div>
+<div class="top"><div class="in"><h1>توصيل أبو علندا</h1><p id="sub" role="status"></p><button type="button" id="adm" class="hide">أدمن</button></div></div>
 <div class="wrap">
   <div id="msg" class="msg hide" role="alert"></div>
   <form id="login" class="card hide">
@@ -95,11 +98,17 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     <input id="code" type="text" autocomplete="off" autocapitalize="off">
     <button type="submit">دخول</button>
   </form>
+  <form id="alogin" class="card hide">
+    <label for="apass" id="at">كلمة سر الأدمن</label>
+    <div id="amake" class="hide"><input id="acode" type="text" inputmode="numeric" autocomplete="off" placeholder="رمز التفعيل" aria-label="رمز التفعيل" style="direction:rtl"></div>
+    <input id="apass" type="password" autocomplete="current-password">
+    <div class="row w2"><span><button type="submit" id="ago">دخول</button></span><span><button type="button" id="aback">رجوع</button></span></div>
+  </form>
   <div id="main" class="hide">
-    <div class="row w3 nav">
+    <div class="row w3 nav" id="nav">
       <span><button type="button" id="n0"></button></span>
       <span><button type="button" id="n1">الداشبورد</button></span>
-      <span><button type="button" id="n2">الزوار</button></span>
+      <span id="ns2"><button type="button" id="n2">الزوار</button></span>
     </div>
     <div id="orders">
       <div id="toast" class="toast hide" role="status"></div>
@@ -118,6 +127,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     </div>
     <div id="dash" class="hide">
       <div class="row w4 seg" id="seg"></div>
+      <div id="stat">
       <div class="card">
         <p class="herot" id="htitle"></p>
         <p class="hero" id="hnum"></p>
@@ -131,6 +141,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
         <p class="mut" style="margin-top:8px">اضغط على أي يوم لعرض تفاصيله.</p>
       </div>
       <div class="card"><h2>المحلات الأكثر طلباً</h2><div id="shops"></div></div>
+      </div>
       <div class="card"><h2 id="ltitle"></h2><div id="log"></div></div>
     </div>
   </div>
@@ -152,6 +163,8 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   
   var key = "", orders = [], raw = "", skew = 0, ver = 0, saving = 0, loaded = false, page = 0, all = false, toastT = 0;
   var per = { a: 0, n: 1 }; // الفترة: a كم يوم لورا بتخلص، n كم يوم طولها
+  // الأدمن: رمز جلسة من السيرفر بعد كلمة السر. بدونه لا يرسل السيرفر إلا طلبات اليوم وأمس، ولا يرسل الزيارات
+  var ad = ""; try { ad = sessionStorage.getItem("aa_ad") || ""; } catch (e) {}
   try { key = location.hash.slice(1) || localStorage.getItem("aa_key") || ""; } catch (e) { key = location.hash.slice(1); }
 
   /* الوقت: الأردن ثابت على UTC+3 */
@@ -171,14 +184,14 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   function api(o, cb) {
     var x = new XMLHttpRequest(), fin = false;
     function end(r) { if (!fin) { fin = true; cb(r); } }
-    o.k = key;
+    o.k = key; if (ad) o.ad = ad;
     x.open("POST", url); x.timeout = 25000;
     x.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
     x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) {} end(r); };
     x.onerror = x.ontimeout = function () { end(null); };
     x.send(JSON.stringify(o));
   }
-  function login(m) { key = ""; show("main", false); show("login", true); text($("sub"), ""); err(m); }
+  function login(m) { key = ""; show("main", false); show("alogin", false); show("adm", false); show("login", true); text($("sub"), ""); err(m); }
 
   function refresh() {
     if (!key || saving) return;
@@ -189,6 +202,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
       if (!r || !r.ok) { err("لا يوجد اتصال. قد تكون الأرقام المعروضة قديمة."); return; }
       try { localStorage.setItem("aa_key", key); } catch (e) {}
       err(""); startBell(); skew = r.now - new Date().getTime();
+      if (ad && !r.adm) { setAdmin(""); err("انتهت جلسة الأدمن. ادخل من جديد."); }
       text($("sub"), "آخر تحديث " + clock(now()));
       var s = JSON.stringify(r.orders) + Math.floor(r.now / 6e4);
       if (s === raw) return;
@@ -267,7 +281,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     var a = [], i, l = $("list");
     for (i = 0; i < orders.length; i++) if (live(orders[i])) a.push(orders[i]);
     a.sort(function (p, q) { return q.t - p.t; }); // الأحدث أولاً
-    text($("n0"), "الطلبات (" + a.length + ")");
+    text($("n0"), (ad ? "الطلبات (" : "طلبات جديدة (") + a.length + ")");
     l.innerHTML = "";
     if (!a.length) l.appendChild(el("div", "card empty", loaded ? "لا توجد طلبات اليوم." : "جارٍ تحميل الطلبات..."));
     for (i = 0; i < a.length; i++) l.appendChild(card(a[i]));
@@ -292,7 +306,8 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   function kpi(label, val) { var s = el("span"); s.appendChild(el("b", "", val)); s.appendChild(el("span", "mut", label)); return s; }
 
   function drawDash() {
-    var s = stats(per.a, per.n), i, segs = [["اليوم", 0, 1], ["أمس", 1, 1], ["7 أيام", 0, 7], ["30 يوماً", 0, 30]];
+    var s = stats(per.a, per.n), i, segs = ad ? [["اليوم", 0, 1], ["أمس", 1, 1], ["7 أيام", 0, 7], ["30 يوماً", 0, 30]] : [["اليوم", 0, 1], ["أمس", 1, 1]];
+    show("stat", !!ad); $("seg").className = "row seg " + (ad ? "w4" : "w2");
     var name = per.n > 1 ? "آخر " + (per.n === 7 ? "7 أيام" : "30 يوماً") : dayName(per.a);
     $("seg").innerHTML = "";
     for (i = 0; i < segs.length; i++) (function (g) {
@@ -410,7 +425,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   var LEFT = ["", "فتح الصفحة فقط", "اختيار المحل", "كتابة الطلب", "خطوة العنوان والهاتف", "الملخص قبل التأكيد"];
   var vis = null, vper = [0, 1], vbusy = false;
   function loadVis() {
-    if (vbusy || !key) return; vbusy = true;
+    if (vbusy || !key || !ad) return; vbusy = true;
     api({ a: "visits" }, function (r) { vbusy = false; if (r && r.ok) { vis = r.v; skew = r.now - new Date().getTime(); } else if (!vis) { text($("vsub"), "تعذّر تحميل الزيارات. حاول بعد قليل."); return; } drawVis(); });
   }
   function dur(s) { return s < 60 ? s + " ثانية" : Math.round(s / 60) + " دقيقة"; }
@@ -467,7 +482,42 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   function draw() { alertNew(); drawOrders(); drawDash(); }
   function go(p) { if (!p && window.matchMedia && matchMedia("(min-width: 960px)").matches) p = 1; page = p; // على الكمبيوتر: الطلبات ظاهرة دائماً بجانب اللوحة
     show("orders", p === 0); show("dash", p === 1); show("vis", p === 2); for (var i = 0; i < 3; i++) $("n" + i).className = i === p ? "on" : ""; window.scrollTo(0, 0); if (p === 2) { drawVis(); loadVis(); } }
-  function start() { show("login", false); show("main", true); go(page); draw(); refresh(); }
+  function setAdmin(t) {
+    ad = t; vis = null; per = { a: 0, n: 1 }; all = false; raw = "";
+    try { if (t) sessionStorage.setItem("aa_ad", t); else sessionStorage.removeItem("aa_ad"); } catch (e) {}
+    skin(); go(t ? 1 : 0); drawDash();
+  }
+  function skin() {
+    text($("n1"), ad ? "الداشبورد" : "سجل الطلبات"); drawOrders(); show("ns2", !!ad); show("adm", true);
+    $("nav").className = "row nav " + (ad ? "w3" : "w2"); text($("adm"), ad ? "خروج" : "أدمن");
+  }
+  var making = false;
+  $("adm").onclick = function () {
+    if (ad) { api({ a: "admin", d: "out" }, function () {}); setAdmin(""); refresh(); return; }
+    err(""); text($("adm"), "..."); $("adm").disabled = true;
+    api({ a: "admin", d: "state" }, function (r) {
+      $("adm").disabled = false; skin();
+      if (!r || !r.ok) { err("لا يوجد اتصال. حاول مرة أخرى."); return; }
+      making = !r.set; show("amake", making); text($("at"), making ? "اختر كلمة سر الأدمن (6 أحرف أو أكثر)" : "كلمة سر الأدمن");
+      text($("ago"), making ? "حفظ ودخول" : "دخول"); $("apass").setAttribute("autocomplete", making ? "new-password" : "current-password");
+      $("apass").value = ""; $("acode").value = ""; show("main", false); show("adm", false); show("alogin", true); $(making ? "acode" : "apass").focus();
+    });
+  };
+  function closeAdmin() { $("apass").value = ""; show("alogin", false); show("main", true); skin(); }
+  $("aback").onclick = function () { err(""); closeAdmin(); };
+  $("alogin").onsubmit = function () {
+    var p = $("apass").value; if (!p) return false;
+    if (making && p.length < 6) { err("كلمة السر قصيرة. اكتب 6 أحرف أو أكثر."); return false; }
+    $("ago").disabled = true; err("");
+    api({ a: "admin", d: making ? "make" : "in", p: p, c: $("acode").value.replace(/\s/g, "") }, function (r) {
+      $("ago").disabled = false;
+      if (r && r.ok && r.t) { closeAdmin(); setAdmin(r.t); refresh(); return; }
+      var e = r && r.error; $("apass").value = "";
+      err(e === "pass" ? "كلمة السر غير صحيحة." : e === "code" ? "رمز التفعيل غير صحيح." : e === "many" ? "محاولات كثيرة. انتظر 10 دقائق." : e === "set" ? "كلمة السر محفوظة من قبل. ارجع وادخل بها." : "لا يوجد اتصال. حاول مرة أخرى.");
+    });
+    return false;
+  };
+  function start() { show("login", false); show("main", true); skin(); go(page); draw(); refresh(); }
   $("n0").onclick = function () { go(0); };
   $("n1").onclick = function () { go(1); };
   $("n2").onclick = function () { go(2); };
