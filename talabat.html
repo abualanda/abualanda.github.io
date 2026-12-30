@@ -152,6 +152,14 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   #dash, #vis { float: left; width: 58%; }
   #main:after { content: ""; display: table; clear: both; }
 }
+#shift { border-right: 7px solid #48c98a; }
+#shift.offs { border-right-color: #e2502f; }
+#shift input { direction: rtl; margin: 0 0 8px; }
+.chips { display: flex; margin: 0 -3px 12px; }
+.chips button { flex: 1; margin: 0 3px; min-height: 44px; border: 2px solid #c5cedd; border-radius: 11px; background: #fff; font-size: 16px; }
+.pre { background: #1d2b45; color: #fff; border-radius: 13px; padding: 12px; text-align: center; font-size: 17px; line-height: 1.6; }
+.pre b { color: #ffc629; display: block; font-size: 20px; }
+.stop { background: #e2502f; border-color: #e2502f; color: #fff; }
 </style>
 </head>
 <body>
@@ -192,6 +200,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
       <div class="card"><h2>آخر الزيارات</h2><div id="vlog"></div></div>
     </div>
     <div id="dash" class="hide">
+      <div id="shift" class="card hide"></div>
       <div class="per" id="seg"></div>
       <div id="stat">
         <div class="card"><h2>طلبات كل يوم</h2><div class="strip" id="days"></div></div>
@@ -261,6 +270,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
       err(""); startBell(); skew = r.now - new Date().getTime();
       if (ad && !r.adm) { setAdmin(""); err("انتهت جلسة الأدمن. ادخل من جديد."); }
       text($("sub"), "محدّثة " + clock(now())); $("sub").className = "live";
+      if (r.shift && !shBusy) { shift = r.shift; if (!shEdit) drawShift(); }
       var s = JSON.stringify(r.orders) + Math.floor(r.now / 6e4);
       if (s === raw) return;
       raw = s; loaded = true; orders = r.orders; draw();
@@ -535,10 +545,46 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   function draw() { alertNew(); drawOrders(); drawDash(); }
   function go(p) { if (!p && window.matchMedia && matchMedia("(min-width: 960px)").matches) p = 1; page = p; // على الكمبيوتر: الطلبات ظاهرة دائماً بجانب اللوحة
     show("orders", p === 0); show("dash", p === 1); show("vis", p === 2); skin(); for (var i = 0; i < 3; i++) $("n" + i).className = (i === p ? "on" : "") + (i === 2 && !ad ? " hide" : ""); window.scrollTo(0, 0); if (p === 2) { drawVis(); loadVis(); } }
+  /* الشفت: للأدمن فقط. الإيقاف يغلق صفحة الزبون برسالة، والساعة يكتبها الأدمن */
+  var shift = null, shEdit = false, shBusy = false, shH = "";
+  function preview(p, h) {
+    p.innerHTML = ""; p.appendChild(el("b", "", "تصبحون على خير يا أهالي أبو علندا"));
+    p.appendChild(document.createTextNode(h ? "سنبدأ استقبال الطلبات إن شاء الله الساعة " + h.replace(/ /g, "\u00a0") : "سنعود لاستقبال الطلبات قريباً إن شاء الله"));
+  }
+  function hour() { return shH.replace(/^\s*الساعة\s*/, "").replace(/^\s+|\s+$/g, ""); }
+  function saveShift(off, h) {
+    if (shBusy) return; shBusy = true; err(""); drawShift();
+    api({ a: "shift", off: off, h: h }, function (r) {
+      shBusy = false;
+      if (r && r.ok) { shift = { off: !!r.off, h: r.h || "" }; shEdit = false; } else err(r && r.error === "admin" ? "انتهت جلسة الأدمن. ادخل من جديد." : "لم يُحفظ التغيير. تأكد من الإنترنت وحاول مرة أخرى.");
+      drawShift();
+    });
+  }
+  function drawShift() {
+    var c = $("shift"), a, i; show("shift", !!ad && !!shift); if (!ad || !shift) return;
+    c.className = "card" + (shift.off ? " offs" : ""); c.innerHTML = "";
+    if (shEdit) {
+      c.appendChild(el("h2", "", "متى تعود لاستقبال الطلبات؟"));
+      var n = el("input"), ch = el("div", "chips"), p = el("div", "pre"); n.type = "text"; n.maxLength = 40; n.placeholder = "مثال: 10 صباحاً"; n.value = shH; n.setAttribute("aria-label", "ساعة العودة");
+      n.oninput = function () { shH = n.value; preview(p, hour()); }; c.appendChild(n);
+      for (i = 8; i < 11; i++) (function (h) { ch.appendChild(btn("", h, function () { shH = n.value = h; preview(p, h); })); })(i + " صباحاً");
+      c.appendChild(ch); c.appendChild(el("p", "mut", "هذا ما يراه الزبائن:")); preview(p, hour()); c.appendChild(p);
+      a = el("div", "acts"); a.appendChild(btn("big stop", shBusy ? "جارٍ الحفظ..." : shift.off ? "حفظ الساعة" : "إيقاف الطلبات", function () { saveShift(true, hour()); }));
+      a.appendChild(btn("big", "رجوع", function () { shEdit = false; drawShift(); }));
+    } else {
+      c.appendChild(el("h2", "", shift.off ? "الطلبات متوقفة" : "الشفت شغّال")); a = el("div", "acts");
+      if (shift.off) {
+        p = el("div", "pre"); preview(p, shift.h); c.appendChild(p);
+        a.appendChild(btn("big pri", shBusy ? "جارٍ الحفظ..." : "بدء الشفت", function () { saveShift(false, ""); }));
+        a.appendChild(btn("big", "تعديل الساعة", function () { shH = shift.h; shEdit = true; drawShift(); }));
+      } else { c.appendChild(el("p", "mut", "الزبائن يستطيعون الطلب الآن.")); a.appendChild(btn("big", "إنهاء الشفت", function () { shH = shift.h || ""; shEdit = true; drawShift(); })); }
+    }
+    c.appendChild(a); if (shBusy) for (i = 0; i < a.children.length; i++) a.children[i].disabled = true;
+  }
   function setAdmin(t) {
     ad = t; vis = null; per = { a: 0, n: 1 }; all = false; raw = "";
     try { if (t) sessionStorage.setItem("aa_ad", t); else sessionStorage.removeItem("aa_ad"); } catch (e) {}
-    skin(); go(t ? 1 : 0); drawDash();
+    shEdit = false; skin(); go(t ? 1 : 0); drawDash(); drawShift();
   }
   function skin() {
     text($("n1"), ad ? "الداشبورد" : "سجل الطلبات"); show("n2", !!ad); show("adm", true); show("ref", true); show("nav", true); drawOrders();
