@@ -102,6 +102,9 @@ a.send { color: #fff; }
 .two button { display: block; width: 100%; min-height: 58px; padding: 7px 2px; border: 2px solid #d5dce7; border-radius: 16px; background: #fff; font-size: 19px; font-weight: 600; line-height: 1.35; }
 .two svg { width: 24px; height: 24px; margin-left: 6px; vertical-align: middle; }
 .two .on { background: #ffc629; border-color: #1d2b45; }
+.tip { background: #e6eefb; color: #1d2b45; }
+.blind .mapbox { height: 260px; }
+#ways button { height: 72px; }
 .mapbox { position: relative; height: 180px; margin-bottom: 10px; border-radius: 16px; overflow: hidden; background: #dfe6ef; }
 #map { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; direction: ltr; font-family: inherit; }
 .mapwait { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 3; background: #dfe6ef; text-align: center; padding: 60px 16px 0; font-size: 19px; }
@@ -202,7 +205,8 @@ a.send { color: #fff; }
     <div id="s2" class="hide">
     <div class="card" id="c-addr">
       <div class="q"><span class="n"><b>3</b><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span>وين بدك نوصل لك الطلب؟</div>
-      <div class="two"><span><button type="button" id="m-cur"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg>موقعي الحالي</button></span><span><button type="button" id="m-oth"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>موقع آخر</button></span></div>
+      <div class="two hide" id="ways"><span><button type="button" id="w-write">اكتب مكانك بالتفصيل</button></span><span><button type="button" id="w-map">اختره على الخريطة</button></span></div>
+      <div class="two" id="modes"><span><button type="button" id="m-cur"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg>موقعي الحالي</button></span><span><button type="button" id="m-oth"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>موقع آخر</button></span></div>
       <div class="mapbox" id="mapbox">
         <div id="map"></div>
         <div class="dot"></div>
@@ -211,8 +215,8 @@ a.send { color: #fff; }
         <div class="mapwait" id="mapwait"></div>
       </div>
       <div id="locmsg" class="hide" role="status"></div>
-      <label class="q" for="addr" style="margin-top:16px">اكتب لنا مكانك بالتفصيل</label>
-      <input id="addr" type="text" maxlength="200" placeholder="إسكان الكهرباء، عمارة 5، طابق 2">
+      <div id="write"><label class="q" for="addr" id="addrq" style="margin-top:16px">اكتب لنا مكانك بالتفصيل</label>
+      <input id="addr" type="text" maxlength="200" placeholder="إسكان الكهرباء، عمارة 5، طابق 2"></div>
       <div id="e-addr" class="msg err hide" role="alert">اكتب رقم العمارة والطابق، أو أقرب معلم معروف</div>
     </div>
 
@@ -322,11 +326,11 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   function mark(id, ok) { $(id).className = "card" + (ok ? " ok" : ""); }
   function check() {
     var w = trim($("what").value), f = one || trim($("from").value), a = trim($("addr").value), p = jo($("phone").value);
-    mark("c-what", w); mark("c-from", f); mark("c-addr", a); mark("c-phone", p && trim($("name").value));
+    mark("c-what", w); mark("c-from", f); mark("c-addr", byMap() ? pinned() : a); mark("c-phone", p && trim($("name").value));
     if (trim($("name").value).length > 1) show("e-name", false);
     if (w) show("e-what", false);
     if (f) show("e-from", false);
-    if (a) show("e-addr", false);
+    if (byMap() ? pinned() : a) show("e-addr", false);
     if (p) show("e-phone", false);
     // «إضافة طلب آخر» تظهر تحت التفاصيل بعد اكتمال الطلب الحالي
     show("more", items.length + (open ? 1 : 0) < MAX && (open ? !!f && w.length > 1 : items.length > 0));
@@ -604,13 +608,22 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   }
   // cur: موقع الهاتف. pick: مكان مختار على الخريطة. mode: أيهما يُستخدم
   var cur = null, pick = null, mode = "cur", geo = "", chosen = false, TAG = $("tag").textContent;
-  function spotNow() { return mode === "cur" ? cur && cur.p : pick; }
+  /* متصفح فيسبوك وإنستغرام قد يمنع تحديد الموقع، أو لا يرد أبداً. عندها (blind) يختفي «موقعي الحالي»،
+     ويختار الزبون بين خيارين: way = write يكتب مكانه، أو map يحدده على الخريطة. كل واحد يكفي وحده */
+  var INAPP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger/i.test(navigator.userAgent), blind = false, way = "write", giveUp = 0;
+  function byMap() { return blind && way === "map"; }
+  function pinned() { return byMap() && !!pick && km(pick, CENTER) <= MAX_KM; }
+  function setWay(w) { way = w; show("e-addr", false); drawLoc(); check(); if (w === "write") $("addr").focus(); }
+  $("w-write").onclick = function () { setWay("write"); };
+  $("w-map").onclick = function () { setWay("map"); };
+  function spotNow() { return blind && way === "write" ? null : mode === "cur" ? cur && cur.p : pick; }
   function weakNow() { var p = spotNow(); return !p || km(p, CENTER) > MAX_KM || (mode === "cur" && cur.a > 150); } // موقع لا يكفي وحده
   function round(x) { return Number(x.toFixed(6)); }
 
   function locate() {
     if (!navigator.geolocation) { failed(); return; }
     geo = "wait"; drawLoc();
+    if (INAPP) { clearTimeout(giveUp); giveUp = setTimeout(function () { if (geo === "wait") failed(); }, 9000); }
     navigator.geolocation.getCurrentPosition(located, function (e) {
       if (e.code === 1) { failed(e); return; }
       // لم يستجب الـGPS (داخل البيت مثلاً): جرّب موقع الشبكة
@@ -619,10 +632,12 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   }
   function located(p) {
     cur = { p: [round(p.coords.latitude), round(p.coords.longitude)], a: p.coords.accuracy, t: new Date().getTime() };
-    geo = "ok"; drawLoc();
+    clearTimeout(giveUp); geo = "ok"; if (blind) return; // وصل متأخراً: لا نغيّر الشاشة على الزبون
+    drawLoc();
   }
   function failed(e) {
-    geo = e && e.code === 1 ? "denied" : "fail";
+    geo = e && e.code === 1 ? "denied" : "fail"; clearTimeout(giveUp);
+    if (INAPP && !cur) { if (!blind) { blind = true; mode = "oth"; } drawLoc(); check(); return; }
     if (!cur && !chosen) mode = "oth"; // لا موقع: ننتقل إلى الاختيار اليدوي
     drawLoc();
   }
@@ -651,7 +666,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
         map.on("click", function (e) { if (mode === "oth") { moved = true; map.panTo(e.latlng); } });
         map.on("moveend", function () {
           if (mode !== "oth" || !moved) return;
-          var c = map.getCenter(); pick = [round(c.lat), round(c.lng)]; hop(); locWords();
+          var c = map.getCenter(); pick = [round(c.lat), round(c.lng)]; hop(); locWords(); if (blind) check();
         });
         mapState = "ok";
       } catch (e) { mapState = "fail"; }
@@ -664,12 +679,14 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   function locWords() {
     var p = spotNow(), far = p && km(p, CENTER) > MAX_KM;
     text($("here"), mode === "cur" ? "أنت هنا" : pick ? "التوصيل هنا" : "حرّك الخريطة");
+    if (blind && way === "write") { locMsg(""); return; }
     if (mode === "cur") {
       if (!cur) { if (geo === "wait") locMsg(""); else locMsg("warn", (geo === "denied" ? "لم يُسمح بتحديد الموقع على هاتفك. " : "تعذّر تحديد موقعك. ") + "اضغط «موقع آخر»، أو اكتب مكانك في الأسفل."); }
       else if (far) locMsg("warn", "يبدو أنك خارج أبو علندا. إن كان التوصيل إلى بيت في المنطقة، فاضغط «موقع آخر».");
       else if (cur.a > 150) locMsg("warn", "موقعك غير دقيق. اكتب مكانك في الأسفل ليصل إليك المندوب.");
       else locMsg("good", "تم تحديد موقعك.");
     } else if (far) locMsg("warn", "المكان الذي اخترته خارج أبو علندا. اختر مكاناً داخلها أو اكتب العنوان.");
+    else if (blind && !pick) locMsg("tip", "حرّك الخريطة حتى يصبح الدبوس فوق بيتك.");
     else if (pick) locMsg("good", "تم اختيار المكان.");
     else locMsg("warn", (geo === "denied" && !chosen ? "لم يُسمح بتحديد موقعك، ولا مشكلة. " : "") + (mapState === "fail" ? "اكتب العنوان في الأسفل." : "حرّك الخريطة حتى يصبح الدبوس فوق المكان، أو اكتب العنوان في الأسفل."));
   }
@@ -677,9 +694,17 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     text($("tag"), geo === "wait" && !cur ? "اضغط «سماح» لنعرف موقعك ونصل إليك" : TAG);
     $("m-cur").className = mode === "cur" ? "on" : ""; $("m-oth").className = mode === "oth" ? "on" : "";
     $("m-cur").setAttribute("aria-pressed", mode === "cur" ? "true" : "false"); $("m-oth").setAttribute("aria-pressed", mode === "oth" ? "true" : "false");
+    if (blind) {
+      if (way === "map" && mapState === "fail") way = "write"; // لم تُحمّل الخريطة: تبقى الكتابة
+      $("ways").className = "two" + (mapState === "fail" ? " hide" : ""); show("modes", false); show("addrq", false); show("write", way === "write"); $("addr").setAttribute("aria-label", "اكتب مكانك بالتفصيل");
+      $("w-write").className = way === "write" ? "on" : ""; $("w-map").className = way === "map" ? "on" : "";
+      $("w-write").setAttribute("aria-pressed", way === "write" ? "true" : "false"); $("w-map").setAttribute("aria-pressed", way === "map" ? "true" : "false");
+      text($("e-addr"), way === "map" ? "حرّك الخريطة حتى يصبح الدبوس فوق بيتك داخل أبو علندا" : "اكتب رقم العمارة والطابق، أو أقرب معلم معروف");
+      if ($("mapbox").parentNode.className !== "blind") { var w = document.createElement("div"); w.className = "blind"; $("mapbox").parentNode.insertBefore(w, $("mapbox")); w.appendChild($("locmsg")); w.appendChild($("mapbox")); }
+    }
     locWords();
     if (step !== 2) return;
-    var wait = mode === "cur" && !cur && geo === "wait", none = mapState === "fail" || (mode === "cur" && !cur && !wait);
+    var wait = mode === "cur" && !cur && geo === "wait", none = mapState === "fail" || (blind && way === "write") || (mode === "cur" && !cur && !wait);
     show("mapbox", !none); show("mapwait", wait || mapState === "wait");
     text($("mapwait"), wait ? "جارٍ تحديد موقعك... اضغط «سماح» إن ظهر لك طلب." : "جارٍ تحميل الخريطة...");
     if (none || !map) return;
@@ -739,7 +764,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   var editing = null;
   function change(n, part, k) { // part: addr أو phone أو name (الاسم والهاتف في بطاقة واحدة)
     var box = part; if (part === "name") part = "phone";
-    editing = { part: part, saved: false, was: JSON.stringify({ i: items, o: one, open: open, w: $("what").value, a: $("addr").value, m: mode, p: pick }) };
+    editing = { part: part, saved: false, was: JSON.stringify({ i: items, o: one, open: open, w: $("what").value, a: $("addr").value, m: mode, p: pick, y: way }) };
     go(n);
     if (n === 1 && k < items.length) editItem(k);
     if (part === "phone") { phoneMode(false); $(box).focus(); }
@@ -747,7 +772,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   function endEdit() {
     var e = editing, o; editing = null;
     if (!e || e.saved) return;
-    o = JSON.parse(e.was); items = o.i; one = o.o; open = o.open; mode = o.m; pick = o.p;
+    o = JSON.parse(e.was); items = o.i; one = o.o; open = o.open; mode = o.m; pick = o.p; way = o.y || way;
     $("what").value = o.w; $("addr").value = o.a; $("from").value = ""; hideHits();
     if (mem.phone) $("phone").value = local(mem.phone); if (mem.name) $("name").value = mem.name; phoneMode(!!(mem.phone && mem.name)); drawPlaces();
   }
@@ -772,7 +797,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     var all = items.slice(0), names = [], w = trim($("what").value), k;
     if (open && one && w) all.push({ n: one.n, c: one.c, w: items.length ? w.replace(/\s*\n\s*/g, "، ") : w });
     for (k = 0; k < all.length; k++) names.push(all[k].n);
-    return { all: all, names: names, addr: trim($("addr").value), phone: jo($("phone").value), name: trim($("name").value).replace(/\s+/g, " ") };
+    return { all: all, names: names, addr: byMap() ? "" : trim($("addr").value), phone: jo($("phone").value), name: trim($("name").value).replace(/\s+/g, " ") };
   }
   /* يقسم التفاصيل إلى أصناف: عند الفاصلة والسطر الجديد، وعند واو تسبق كمية ("وكيلو بصل").
      "كيلو ونصف" و"كيلو و200 غرام" لا تُقسم. وعند الشك يبقى النص كما كُتب */
@@ -839,7 +864,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
       if (!open || valid([["from", !one], ["what", trim($("what").value).length < 2]])) next(2);
       return false;
     }
-    if (step === 2) { if (valid([["addr", d.addr.length < 2], ["name", d.name.length < 2], ["phone", !d.phone]])) { mem = { phone: d.phone, addr: d.addr, name: d.name }; save(mem); phoneMode(true); next(3); } return false; }
+    if (step === 2) { if (valid([["addr", byMap() ? !pinned() : d.addr.length < 2], ["name", d.name.length < 2], ["phone", !d.phone]])) { mem = { phone: d.phone, addr: d.addr || mem.addr, name: d.name }; save(mem); phoneMode(true); next(3); } return false; }
     show("offline", navigator.onLine === false);
     if (navigator.onLine === false) return false;
 
@@ -882,7 +907,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     // كل صنف مع محله ونوعه، لصفحة «الأصناف» في الجدول
     var list = [], parts2, z;
     for (k = 0; k < all.length; k++) { parts2 = split(all[k].w); for (z = 0; z < parts2.length; z++) list.push({ s: all[k].n, c: all[k].c >= 0 ? SHOPS[all[k].c][0] : "", i: parts2[z] }); }
-    record({ name: name, items: list, a: "new", n: no, id: id, what: what, from: short(names), addr: addr, map: spot ? spot.join(",") : "", phone: local(phone) }, function (r) {
+    record({ name: name, items: list, a: "new", n: no, id: id, what: what, from: short(names), addr: addr || (spot ? "حدّده الزبون على الخريطة" : ""), map: spot ? spot.join(",") : "", phone: local(phone) }, function (r) {
       if (r && r.n) { sent.n = r.n; wa(r.n); sent.url = waUrl; }
       if (r && r.p > 0) { sent.p = 1; put("aa_sent", sent); showSent(false); calm(); return; } // وصل التنبيه إلى المندوب: انتهى دور الزبون
       put("aa_sent", sent); showSent(false); calm(); if (r) setTimeout(track, 3500);
