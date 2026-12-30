@@ -221,6 +221,8 @@ a.send { color: #fff; }
         <div class="mapwait" id="mapwait"></div>
       </div>
       <div id="locmsg" class="hide" role="status"></div>
+      <div id="note" class="hide"><label class="q" for="desc" style="margin-top:16px">اوصف لنا مكانك (اختياري)</label>
+      <input id="desc" type="text" maxlength="200" placeholder="مثلاً: عمارة 5، طابق 2، بجانب المسجد"></div>
       <div id="write"><label class="q" for="addr" id="addrq" style="margin-top:16px">اكتب لنا مكانك بالتفصيل</label>
       <input id="addr" type="text" maxlength="200" placeholder="إسكان الكهرباء، عمارة 5، طابق 2"></div>
       <div id="e-addr" class="msg err hide" role="alert">اكتب رقم العمارة والطابق، أو أقرب معلم معروف</div>
@@ -348,17 +350,17 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   function check() {
     say();
     var w = trim($("what").value), f = one || trim($("from").value), a = trim($("addr").value), p = jo($("phone").value);
-    mark("c-what", full(w)); mark("c-from", f); mark("c-addr", byMap() ? pinned() : full(a)); mark("c-phone", p && full($("name").value));
+    mark("c-what", full(w)); mark("c-from", f); mark("c-addr", placed()); text($("addrq"), free() ? "اوصف لنا مكانك (اختياري)" : "اكتب لنا مكانك بالتفصيل"); mark("c-phone", p && full($("name").value));
     if (trim($("name").value).length > 1) show("e-name", false);
     if (full(w)) show("e-what", false);
     if (f) show("e-from", false);
-    if (byMap() ? pinned() : full(a)) show("e-addr", false);
+    if (placed()) show("e-addr", false);
     if (p) show("e-phone", false);
     // «إضافة طلب آخر» تظهر تحت التفاصيل بعد اكتمال الطلب الحالي
     show("more", step === 1 && items.length + (open ? 1 : 0) < MAX && (open ? !!f && w.length > 1 : items.length > 0));
     goLabel(f, w);
     text($("total"), money(fee(items.length + (open && (f || w) ? 1 : 0))));
-    if (ready && !sent) put("aa_draft", w || one || items.length ? { i: items, o: one, w: w, a: trim($("addr").value), t: new Date().getTime() } : null);
+    if (ready && !sent) put("aa_draft", w || one || items.length ? { i: items, o: one, w: w, a: trim($("addr").value), b: trim($("desc").value), t: new Date().getTime() } : null);
   }
 
   /* رقم الطلب: نحجزه من الجدول عند اكتمال البيانات، ليكون جاهزاً عند الإرسال */
@@ -634,6 +636,9 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
      ويختار الزبون بين خيارين: way = write يكتب مكانه، أو map يحدده على الخريطة. كل واحد يكفي وحده */
   var INAPP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger/i.test(navigator.userAgent), blind = false, way = "write", giveUp = 0;
   function byMap() { return blind && way === "map"; }
+  // اختار مكاناً داخل المنطقة على الخريطة: الوصف المكتوب اختياري
+  function free() { return !blind && mode === "oth" && !!pick && km(pick, CENTER) <= MAX_KM; }
+  function placed() { return byMap() ? pinned() : free() || full($("addr").value); }
   function pinned() { return byMap() && !!pick && km(pick, CENTER) <= MAX_KM; }
   function setWay(w) { way = w; show("e-addr", false); drawLoc(); check(); if (w === "write") $("addr").focus(); }
   $("w-write").onclick = function () { setWay("write"); };
@@ -688,7 +693,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
         map.on("click", function (e) { if (mode === "oth") { moved = true; map.panTo(e.latlng); } });
         map.on("moveend", function () {
           if (mode !== "oth" || !moved) return;
-          var c = map.getCenter(); pick = [round(c.lat), round(c.lng)]; hop(); locWords(); if (blind) check();
+          var c = map.getCenter(); pick = [round(c.lat), round(c.lng)]; hop(); locWords(); check();
         });
         mapState = "ok";
       } catch (e) { mapState = "fail"; }
@@ -718,13 +723,14 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     $("m-cur").setAttribute("aria-pressed", mode === "cur" ? "true" : "false"); $("m-oth").setAttribute("aria-pressed", mode === "oth" ? "true" : "false");
     if (blind) {
       if (way === "map" && mapState === "fail") way = "write"; // لم تُحمّل الخريطة: تبقى الكتابة
-      $("ways").className = "two" + (mapState === "fail" ? " hide" : ""); show("modes", false); show("addrq", false); show("write", way === "write"); $("addr").setAttribute("aria-label", "اكتب مكانك بالتفصيل");
+      $("ways").className = "two" + (mapState === "fail" ? " hide" : ""); show("modes", false); show("addrq", false); show("write", way === "write"); show("note", way === "map"); $("addr").setAttribute("aria-label", "اكتب مكانك بالتفصيل");
       $("w-write").className = way === "write" ? "on" : ""; $("w-map").className = way === "map" ? "on" : "";
       $("w-write").setAttribute("aria-pressed", way === "write" ? "true" : "false"); $("w-map").setAttribute("aria-pressed", way === "map" ? "true" : "false");
       if ($("mapbox").parentNode.className !== "blind") { var w = document.createElement("div"); w.className = "blind"; $("mapbox").parentNode.insertBefore(w, $("mapbox")); w.appendChild($("locmsg")); w.appendChild($("mapbox")); }
     }
     locWords();
     if (step !== 2) return;
+    check();
     var wait = mode === "cur" && !cur && geo === "wait", none = mapState === "fail" || (blind && way === "write") || (mode === "cur" && !cur && !wait);
     show("mapbox", !none); show("mapwait", wait || mapState === "wait");
     text($("mapwait"), wait ? "جارٍ تحديد موقعك... اضغط «سماح» إن ظهر لك طلب." : "جارٍ تحميل الخريطة...");
@@ -737,11 +743,11 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     map.setView(p || (cur && km(cur.p, CENTER) <= MAX_KM ? cur.p : CENTER), p ? 15 : 14, { animate: false });
     hop();
   }
-  $("addr").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { if ($("phoneedit").className.indexOf("hide") < 0) $(trim($("name").value) ? "phone" : "name").focus(); else this.blur(); return false; } };
+  $("desc").onkeydown = $("addr").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { if ($("phoneedit").className.indexOf("hide") < 0) $(trim($("name").value) ? "phone" : "name").focus(); else this.blur(); return false; } };
   $("what").oninput = function () { lightItems(); check(); };
   $("from").oninput = function () { drawHits(); check(); };
   $("from").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { addTyped(); return false; } };
-  $("addr").oninput = $("phone").oninput = $("name").oninput = $("addr").onchange = $("phone").onchange = $("name").onchange = check; // onchange: التعبئة التلقائية
+  $("desc").oninput = $("addr").oninput = $("phone").oninput = $("name").oninput = $("addr").onchange = $("phone").onchange = $("name").onchange = check; // onchange: التعبئة التلقائية
   $("name").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { $("phone").focus(); return false; } };
   openCat(-1); drawPlaces();
 
@@ -787,7 +793,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   var editing = null;
   function change(n, part, k) { // part: addr أو phone أو name (الاسم والهاتف في بطاقة واحدة)
     var box = part; if (part === "name") part = "phone";
-    editing = { part: part, saved: false, was: JSON.stringify({ i: items, o: one, open: open, w: $("what").value, a: $("addr").value, m: mode, p: pick, y: way }) };
+    editing = { part: part, saved: false, was: JSON.stringify({ i: items, o: one, open: open, w: $("what").value, a: $("addr").value, b: $("desc").value, m: mode, p: pick, y: way }) };
     go(n);
     if (n === 1 && k < items.length) editItem(k);
     if (part === "phone") { phoneMode(false); $(box).focus(); }
@@ -796,7 +802,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     var e = editing, o; editing = null;
     if (!e || e.saved) return;
     o = JSON.parse(e.was); items = o.i; one = o.o; open = o.open; mode = o.m; pick = o.p; way = o.y || way;
-    $("what").value = o.w; $("addr").value = o.a; $("from").value = ""; hideHits();
+    $("what").value = o.w; $("addr").value = o.a; $("desc").value = o.b || ""; $("from").value = ""; hideHits();
     if (mem.phone) $("phone").value = local(mem.phone); if (mem.name) $("name").value = mem.name; phoneMode(!!(mem.phone && mem.name)); drawPlaces();
   }
   function next(n) {
@@ -820,7 +826,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     var all = items.slice(0), names = [], w = trim($("what").value), k;
     if (open && one && w) all.push({ n: one.n, c: one.c, w: items.length ? w.replace(/\s*\n\s*/g, "، ") : w });
     for (k = 0; k < all.length; k++) names.push(all[k].n);
-    return { all: all, names: names, addr: byMap() ? "" : trim($("addr").value), phone: jo($("phone").value), name: trim($("name").value).replace(/\s+/g, " ") };
+    return { all: all, names: names, addr: trim($(byMap() ? "desc" : "addr").value), phone: jo($("phone").value), name: trim($("name").value).replace(/\s+/g, " ") };
   }
   /* يقسم التفاصيل إلى أصناف: عند الفاصلة والسطر الجديد، وعند واو تسبق كمية ("وكيلو بصل").
      "كيلو ونصف" و"كيلو و200 غرام" لا تُقسم. وعند الشك يبقى النص كما كُتب */
@@ -887,7 +893,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
       if (!open || valid([["from", !one], ["what", trim($("what").value).length < 2]])) next(2);
       return false;
     }
-    if (step === 2) { if (valid([["addr", byMap() ? !pinned() : d.addr.length < 2], ["name", d.name.length < 2], ["phone", !d.phone]])) { mem = { phone: d.phone, addr: d.addr || mem.addr, name: d.name }; save(mem); phoneMode(true); next(3); } return false; }
+    if (step === 2) { if (valid([["addr", !placed()], ["name", d.name.length < 2], ["phone", !d.phone]])) { mem = { phone: d.phone, addr: byMap() ? mem.addr : d.addr || mem.addr, name: d.name }; save(mem); phoneMode(true); next(3); } return false; }
     show("offline", navigator.onLine === false);
     if (navigator.onLine === false) return false;
 
@@ -980,7 +986,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     // نموذج لم يُرسل: نستعيده إن أُعيد تحميل الصفحة خلال ساعة
     var dr = get("aa_draft");
     if (dr && (dr.i || dr.o) && new Date().getTime() - dr.t < 36e5) {
-      items = dr.i || []; one = dr.o || null; open = !!one || !!dr.w || !items.length; $("what").value = dr.w || ""; if (dr.a) $("addr").value = dr.a; drawPlaces();
+      items = dr.i || []; one = dr.o || null; open = !!one || !!dr.w || !items.length; $("what").value = dr.w || ""; if (dr.a) $("addr").value = dr.a; if (dr.b) $("desc").value = dr.b; drawPlaces();
     }
   }
   ready = true;

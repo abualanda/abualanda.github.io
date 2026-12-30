@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#ffc629">
+<meta name="theme-color" content="#1d2b45">
 <meta name="apple-mobile-web-app-title" content="طلبات">
 <title>لوحة الطلبات</title>
 <link rel="icon" href="icon-192.png">
@@ -17,99 +17,165 @@
 @font-face { font-family: Baloo; font-weight: 400 800; font-display: swap; src: url(font-ar.woff2) format("woff2"); unicode-range: U+60C-6FF, U+FB51-FEFA; }
 * { -webkit-box-sizing: border-box; box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: #eef1f6; color: #1d2b45; font-family: Baloo, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", "Geeza Pro", Tahoma, Arial, sans-serif; font-size: 18px; line-height: 1.5; }
+body { margin: 0; background: #edf0f5; color: #1d2b45; font-family: Baloo, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", "Geeza Pro", Tahoma, Arial, sans-serif; font-size: 17px; line-height: 1.5; }
 .hide { display: none !important; }
 p, h1, h2 { margin: 0; }
-.top { background: #ffc629; color: #1d2b45; padding: 14px 14px 12px; }
-.in { position: relative; }
-.top button { position: absolute; left: 0; top: 0; width: auto; min-height: 44px; padding: 6px 14px; font-size: 16px; background: none; }
-.two > span { width: 50% !important; }
+button { font-family: inherit; color: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
+button:focus, a:focus, input:focus { outline: 3px solid #2a78c4; outline-offset: 2px; }
+button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
 .in, .wrap { max-width: 600px; margin: 0 auto; }
-h1 { font-size: 24px; line-height: 1.35; }
-.top p { color: #1d2b45; font-size: 16px; }
-h2 { font-size: 20px; line-height: 1.4; margin-bottom: 10px; }
-.wrap { padding: 12px 12px 48px; }
-button, .btn { display: block; width: 100%; min-height: 50px; font-family: inherit; font-size: 18px; font-weight: bold; line-height: 1.35; text-align: center; text-decoration: none; border: 2px solid #1d2b45; border-radius: 14px; padding: 10px 4px; margin: 0; background: #fff; color: #1d2b45; cursor: pointer; -webkit-appearance: none; appearance: none; }
-button:focus, .btn:focus { outline: 3px solid #1d2b45; outline-offset: 2px; }
-button:focus:not(:focus-visible) { outline: none; }
-.row { margin: 0 -4px; }
-.row:after { content: ""; display: table; clear: both; }
-.row > span { float: right; padding: 4px; }
-.w2 > span { width: 50%; } .w3 > span { width: 33.33%; } .w4 > span { width: 25%; }
-.seg { margin-bottom: 8px; }
-.seg button { min-height: 46px; padding: 6px 2px; font-size: 17px; border-color: #b9c8d2; }
-.nav { margin-bottom: 8px; }
-.nav button { font-size: 17px; padding-right: 4px; padding-left: 4px; }
-#vis .shop span { color: #435865; font-size: 16px; }
-.nav .on, .seg .on { background: #1d2b45; border-color: #1d2b45; color: #fff; }
-.card { background: #fff; border-radius: 20px; padding: 16px 14px; margin-bottom: 12px; }
-.what { font-size: 23px; font-weight: bold; line-height: 1.4; margin: 0 0 4px; white-space: pre-line; word-wrap: break-word; }
-.line { word-wrap: break-word; font-size: 19px; }
-.mut { color: #435865; font-size: 16px; }
-.who { font-size: 21px; font-weight: bold; line-height: 1.4; }
-.tel { font-size: 21px; direction: ltr; unicode-bidi: embed; color: #1d2b45; }
-.sec { border-top: 1px solid #d6e0e7; margin-top: 8px; padding-top: 2px; }
-.link { border: 0; background: none; text-decoration: underline; font-weight: normal; font-size: 16px; color: #435865; min-height: 44px; }
-.msg { border-radius: 14px; padding: 10px 12px; margin: 0 0 10px; background: #fde3e0; color: #8a1509; font-weight: bold; }
-.toast { background: #dff3e7; color: #0a4d2b; border-radius: 14px; padding: 6px 12px; margin-bottom: 10px; }
-.toast button { display: inline-block; width: auto; min-height: 44px; padding: 6px 10px; border: 0; background: none; color: #0a4d2b; text-decoration: underline; }
-.empty { text-align: center; padding: 34px 12px; color: #435865; }
-.hero { font-size: 60px; font-weight: bold; line-height: 1.1; color: #1d2b45; }
-.herot { font-size: 21px; font-weight: bold; }
-.kpi { border-top: 1px solid #d6e0e7; margin-top: 14px; padding-top: 8px; }
+.wrap { padding: 14px 12px 48px; }
+
+/* الرأس */
+.top { background: #1d2b45; color: #fff; border-bottom: 5px solid #ffc629; }
+.bar { display: flex; align-items: center; padding: 12px 12px 10px; }
+.bar img { width: 50px; height: 50px; border-radius: 50%; flex: none; margin-left: 11px; }
+.bar > div { flex: 1; min-width: 0; }
+h1 { font-size: 21px; line-height: 1.3; }
+.live { font-size: 14px; line-height: 1.4; color: #c5cedd; }
+.live:before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #48c98a; margin-left: 6px; }
+.live:empty { display: none; }
+.live.off:before { background: #ff8a75; }
+.ib { flex: none; margin-right: 8px; min-width: 52px; height: 52px; padding: 5px 7px 0; border: 0; border-radius: 13px; background: #31415f; color: #fff; font-size: 13px; line-height: 1.3; text-align: center; }
+.ib svg { display: block; margin: 0 auto; }
+.ib:active { background: #42557a; }
+.spin svg { -webkit-animation: sp .8s linear infinite; animation: sp .8s linear infinite; }
+@-webkit-keyframes sp { to { -webkit-transform: rotate(360deg); } }
+@keyframes sp { to { transform: rotate(360deg); } }
+.nav { display: flex; padding: 0 12px; }
+.nav button { flex: 1; min-height: 48px; border: 0; border-radius: 13px 13px 0 0; background: none; color: #c5cedd; font-size: 18px; font-weight: 700; padding: 6px 4px 3px; }
+.nav .on { background: #ffc629; color: #1d2b45; }
+.nb { display: inline-block; min-width: 25px; height: 25px; line-height: 26px; padding: 0 7px; margin-right: 7px; border-radius: 13px; background: #e2502f; color: #fff; font-size: 16px; }
+
+.card { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+h2 { font-size: 19px; line-height: 1.4; margin-bottom: 8px; }
+.mut { color: #55657c; font-size: 15px; }
+.tel { direction: ltr; unicode-bidi: embed; color: inherit; }
+.btn, .big { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; font-family: inherit; font-size: 17px; font-weight: 700; text-decoration: none; border: 2px solid #1d2b45; border-radius: 13px; padding: 6px; background: #fff; color: #1d2b45; }
+.acts { display: flex; margin: 12px -4px 0; }
+.acts > * { flex: 1; margin: 0 4px; }
+.acts svg { margin-left: 6px; flex: none; }
+.pri { background: #ffc629; }
+.sub2 { border-top: 1px solid #dfe5ed; margin-top: 12px; padding-top: 4px; display: flex; }
+.sub2 button { flex: 1; min-height: 46px; border: 0; background: none; font-size: 16px; font-weight: 700; }
+.ok { color: #0b6b3c; } .no { color: #a3260f; }
+
+/* بطاقة الطلب: الطريق من المحل إلى الزبون */
+.hd { display: flex; align-items: center; justify-content: space-between; }
+.num { font-size: 16px; font-weight: 700; background: #1d2b45; color: #fff; border-radius: 9px; padding: 1px 10px; }
+.ago { font-size: 15px; color: #55657c; }
+.ago.hot { color: #a3260f; font-weight: 700; }
+.what { font-size: 23px; font-weight: 700; line-height: 1.4; margin: 10px 0 10px; white-space: pre-line; word-wrap: break-word; }
+.route { position: relative; padding-right: 26px; }
+.route:before { content: ""; position: absolute; right: 7px; top: 14px; bottom: 16px; border-right: 2px dashed #aab6c6; }
+.route p { position: relative; word-wrap: break-word; font-size: 18px; padding: 2px 0 7px; line-height: 1.45; }
+.route p:before { content: ""; position: absolute; right: -26px; top: 7px; width: 16px; height: 16px; border-radius: 50%; background: #ffc629; border: 3px solid #1d2b45; }
+.route p.to:before { background: #e2502f; border-radius: 50% 50% 50% 0; -webkit-transform: rotate(-45deg); transform: rotate(-45deg); border-width: 2px; }
+.route small { display: block; font-size: 14px; color: #55657c; line-height: 1.3; }
+.cust { display: flex; align-items: center; justify-content: space-between; background: #f3f5f9; border-radius: 11px; padding: 9px 12px; margin-top: 4px; font-size: 18px; font-weight: 700; flex-wrap: wrap; }
+.det { margin-top: 8px; display: flex; justify-content: space-between; font-size: 16px; }
+.what li { margin: 0; }
+
+/* اختيار الفترة: العدد هو الزر */
+.per { display: flex; margin: 0 -4px 12px; }
+.per button { flex: 1; margin: 0 4px; border: 0; border-radius: 16px; background: #fff; padding: 9px 2px 5px; font-size: 16px; line-height: 1.3; color: #55657c; }
+.per b { display: block; font-size: 38px; line-height: 1.15; color: #1d2b45; }
+.per .on { background: #1d2b45; color: #fff; }
+.per .on b { color: #ffc629; }
+
+/* كل يوم وعدد طلباته */
+.strip { display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -14px; padding: 0 10px 4px; }
+.strip button { flex: none; width: 56px; margin: 0 2px; border: 0; border-radius: 12px; background: none; padding: 6px 0 5px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 172px; font-size: 14px; line-height: 1.3; color: #55657c; }
+.strip b { font-size: 20px; color: #1d2b45; line-height: 1.3; }
+.strip i { display: block; width: 30px; background: #ffc629; border-radius: 6px 6px 0 0; margin-bottom: 6px; border-bottom: 2px solid #1d2b45; }
+.strip .z b { color: #8996a8; font-weight: 400; }
+.strip .on { background: #1d2b45; color: #fff; }
+.strip .on b { color: #fff; }
+.strip .on i { border-color: #fff; }
+.strip em { font-style: normal; font-size: 15px; font-weight: 700; }
+
+.kpi { display: flex; flex-wrap: wrap; }
+.kpi > span { flex: 1 0 25%; text-align: center; padding: 2px; border-right: 1px solid #dfe5ed; }
+.kpi > span:first-child { border-right: 0; }
 .kpi b { display: block; font-size: 25px; line-height: 1.3; }
-.bars { height: 172px; position: relative; border-bottom: 1px solid #b9c8d2; }
-.bars button { float: right; position: relative; width: 7.142%; height: 172px; min-height: 0; border: 0; border-radius: 0; padding: 0; background: none; }
-.bars i { position: absolute; bottom: 0; right: 2px; left: 2px; display: block; background: #ffc629; border-radius: 4px 4px 0 0; }
-.bars u { position: absolute; right: -8px; left: -8px; text-decoration: none; font-size: 15px; color: #1d2b45; visibility: hidden; }
-.bars .on i { background: #1d2b45; }
-.bars .on u, .bars button:hover u, .bars .max u { visibility: visible; }
-.bars:hover .on:not(:hover) u { visibility: visible; }
-.days span { float: right; width: 7.142%; text-align: center; font-size: 13px; color: #435865; }
-.days .on { color: #1d2b45; font-weight: bold; }
-.days:after { content: ""; display: table; clear: both; }
-.shop { margin-bottom: 10px; }
-.shop div { height: 10px; background: #eef1f6; border-radius: 0 4px 4px 0; margin-top: 3px; }
-.shop i { display: block; height: 10px; background: #2a78c4; border-radius: 4px 0 0 4px; }
+.kpi .mut { font-size: 14px; }
+.shop { margin-bottom: 11px; }
+.shop div { height: 10px; background: #edf0f5; border-radius: 5px; margin-top: 3px; overflow: hidden; }
+.shop i { display: block; height: 10px; background: #2a78c4; border-radius: 5px; }
 .shop b { float: left; }
-.item { border-top: 1px solid #d6e0e7; padding: 10px 0; }
-.item b { word-wrap: break-word; }
-.st { float: left; margin-right: 8px; font-size: 16px; font-weight: bold; color: #0a5c33; }
-.st.x { color: #8a1509; } .st.n { color: #5c4000; }
-label { display: block; font-size: 22px; font-weight: bold; margin-bottom: 8px; }
-input { display: block; width: 100%; font-family: inherit; font-size: 20px; border: 2px solid #8399a8; border-radius: 14px; padding: 11px 12px; margin-bottom: 10px; direction: ltr; }
+.shop span { color: #55657c; font-size: 15px; font-weight: 400; }
+
+/* قائمة الطلبات: سطر لكل طلب، والضغط يفتح التفاصيل */
+.list { padding: 14px 0 4px; }
+.list h2 { padding: 0 14px; }
+.list .empty { padding: 20px 14px; }
+.o { border-top: 1px solid #dfe5ed; }
+.oh { display: flex; align-items: center; width: 100%; border: 0; background: none; text-align: right; padding: 11px 14px; font-size: 17px; line-height: 1.4; }
+.oh > .t { flex: 1; min-width: 0; margin: 0 11px; }
+.oh .t b, .oh .t span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oh .t span { font-size: 15px; color: #55657c; }
+.oh .e { flex: none; text-align: left; font-size: 14px; color: #55657c; }
+.st { display: block; font-size: 14px; font-weight: 700; color: #7a5200; }
+.st.d { color: #0b6b3c; } .st.x { color: #a3260f; }
+.oh svg { flex: none; margin-right: 8px; color: #8996a8; }
+.o.open { background: #f7f9fc; }
+.o.open .oh svg { -webkit-transform: rotate(180deg); transform: rotate(180deg); }
+.od { padding: 0 14px 14px; }
+.od .what { font-size: 20px; margin-top: 2px; }
+
+.item { border-top: 1px solid #dfe5ed; padding: 10px 0; }
+.item .st { float: left; margin-right: 8px; }
+.line { font-size: 17px; }
+.hero { font-size: 54px; font-weight: 700; line-height: 1.1; }
+.herot { font-size: 19px; font-weight: 700; }
+#vkpi { border-top: 1px solid #dfe5ed; margin-top: 12px; padding-top: 10px; }
+#vkpi > span { flex: 1 0 50%; border: 0; padding-bottom: 8px; }
+.seg { display: flex; margin: 0 -3px 12px; }
+.seg span { flex: 1; padding: 0 3px; }
+.seg button { width: 100%; min-height: 46px; border: 0; border-radius: 12px; background: #fff; font-size: 16px; font-weight: 700; padding: 4px 2px; }
+.seg .on { background: #1d2b45; color: #fff; }
+.msg { border-radius: 13px; padding: 10px 12px; margin: 0 0 12px; background: #fde3e0; color: #8a1509; font-weight: 700; }
+.toast { background: #dff3e7; color: #0a4d2b; border-radius: 13px; padding: 4px 12px; margin-bottom: 12px; }
+.toast button, .link { min-height: 44px; border: 0; background: none; text-decoration: underline; font-size: 16px; color: inherit; padding: 4px 8px; }
+.link { color: #55657c; }
+.empty { text-align: center; color: #55657c; padding: 30px 14px; }
+.empty img { width: 92px; height: 92px; border-radius: 50%; display: block; margin: 0 auto 10px; }
+label { display: block; font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+input { display: block; width: 100%; font-family: inherit; font-size: 20px; border: 2px solid #8399a8; border-radius: 13px; padding: 11px 12px; margin-bottom: 10px; direction: ltr; }
+@media (prefers-reduced-motion: reduce) { .spin svg { -webkit-animation-duration: 3s; animation-duration: 3s; } }
+@media (max-width: 350px) { .nav button { font-size: 16px; } .per b { font-size: 31px; } h1 { font-size: 18px; } }
 @media (min-width: 960px) {
   .in, .wrap { max-width: 1120px; }
   #orders { display: block !important; float: right; width: 42%; padding-left: 16px; }
-  .nav { float: left; width: 58%; margin: 0 0 8px; }
-  .nav > span:first-child { display: none; }
-  .nav > span { width: 50%; }
-  #dash, #vis { float: left; clear: left; width: 58%; }
+  .nav { width: 58%; margin-right: 42%; }
+  #n0 { display: none; }
+  #dash, #vis { float: left; width: 58%; }
   #main:after { content: ""; display: table; clear: both; }
 }
 </style>
 </head>
 <body>
-<div class="top"><div class="in"><h1>توصيل أبو علندا</h1><p id="sub" role="status"></p><button type="button" id="adm" class="hide">أدمن</button></div></div>
+<div class="top"><div class="in">
+  <div class="bar"><img src="icon-192.png" alt=""><div><h1>توصيل أبو علندا</h1><p class="live" id="sub" role="status"></p></div>
+    <button type="button" id="ref" class="ib hide"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6M20 4v7h-7"/></svg>تحديث</button>
+    <button type="button" id="adm" class="ib hide"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path id="lock" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="admt">أدمن</span></button>
+  </div>
+  <div class="nav hide" id="nav"><button type="button" id="n0"></button><button type="button" id="n1"></button><button type="button" id="n2">الزوار</button></div>
+</div></div>
 <div class="wrap">
   <div id="msg" class="msg hide" role="alert"></div>
   <form id="login" class="card hide">
     <label for="code">رمز الدخول</label>
     <input id="code" type="text" autocomplete="off" autocapitalize="off">
-    <button type="submit">دخول</button>
+    <button type="submit" class="big pri">دخول</button>
   </form>
   <form id="alogin" class="card hide">
     <label for="apass" id="at">كلمة سر الأدمن</label>
     <div id="amake" class="hide"><input id="acode" type="text" inputmode="numeric" autocomplete="off" placeholder="رمز التفعيل" aria-label="رمز التفعيل" style="direction:rtl"></div>
     <input id="apass" type="password" autocomplete="current-password">
-    <div class="row w2"><span><button type="submit" id="ago">دخول</button></span><span><button type="button" id="aback">رجوع</button></span></div>
+    <div class="acts"><button type="submit" class="big pri" id="ago">دخول</button><button type="button" class="big" id="aback">رجوع</button></div>
   </form>
   <div id="main" class="hide">
-    <div class="row w3 nav" id="nav">
-      <span><button type="button" id="n0"></button></span>
-      <span><button type="button" id="n1">الداشبورد</button></span>
-      <span id="ns2"><button type="button" id="n2">الزوار</button></span>
-    </div>
     <div id="orders">
       <div id="toast" class="toast hide" role="status"></div>
       <div id="bell" class="card hide"><p class="what" id="bellt"></p><p class="line" id="bellp"></p><div id="bellb"></div></div>
@@ -117,8 +183,8 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
       <div id="bellon" class="hide" style="text-align:center"></div>
     </div>
     <div id="vis" class="hide">
-      <div class="row w4 seg" id="vseg"></div>
-      <div class="card"><p class="herot" id="vtitle"></p><p class="hero" id="vnum"></p><p class="mut" id="vsub"></p><div class="row w2 kpi" id="vkpi"></div></div>
+      <div class="seg" id="vseg"></div>
+      <div class="card"><p class="herot" id="vtitle"></p><p class="hero" id="vnum"></p><p class="mut" id="vsub"></p><div class="kpi" id="vkpi"></div></div>
       <div class="card"><h2>إلى أين وصلوا</h2><div id="vfun"></div><p class="line" id="vdrop" style="margin-top:12px"></p></div>
       <div class="card"><h2>على ماذا يضغطون</h2><div id="vcl"></div></div>
       <div class="card"><h2>محلات كتبها الزبائن وليست في القائمة</h2><div id="vnew"></div></div>
@@ -126,23 +192,13 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
       <div class="card"><h2>آخر الزيارات</h2><div id="vlog"></div></div>
     </div>
     <div id="dash" class="hide">
-      <div class="row w4 seg" id="seg"></div>
+      <div class="per" id="seg"></div>
       <div id="stat">
-      <div class="card">
-        <p class="herot" id="htitle"></p>
-        <p class="hero" id="hnum"></p>
-        <p class="mut" id="hcmp"></p>
-        <div class="row w2 kpi" id="kpi"></div>
+        <div class="card"><h2>طلبات كل يوم</h2><div class="strip" id="days"></div></div>
+        <div class="card"><div class="kpi" id="kpi"></div></div>
       </div>
-      <div class="card">
-        <h2>الطلبات في آخر 14 يوماً</h2>
-        <div class="bars" id="bars"></div>
-        <div class="days" id="days"></div>
-        <p class="mut" style="margin-top:8px">اضغط على أي يوم لعرض تفاصيله.</p>
-      </div>
-      <div class="card"><h2>المحلات الأكثر طلباً</h2><div id="shops"></div></div>
-      </div>
-      <div class="card"><h2 id="ltitle"></h2><div id="log"></div></div>
+      <div class="card list"><h2 id="ltitle"></h2><div id="log"></div></div>
+      <div class="card" id="topshops"><h2>المحلات الأكثر طلباً</h2><div id="shops"></div></div>
     </div>
   </div>
 </div>
@@ -191,19 +247,20 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     x.onerror = x.ontimeout = function () { end(null); };
     x.send(JSON.stringify(o));
   }
-  function login(m) { key = ""; show("main", false); show("alogin", false); show("adm", false); show("login", true); text($("sub"), ""); err(m); }
+  function login(m) { key = ""; show("main", false); show("alogin", false); show("adm", false); show("ref", false); show("nav", false); show("login", true); text($("sub"), ""); err(m); }
 
-  function refresh() {
-    if (!key || saving) return;
+  function refresh(done) {
+    if (!key || saving) { if (done) done(); return; }
     var v = ++ver;
     api({ a: "list" }, function (r) {
+      if (done) done();
       if (v !== ver) return; // في تعديل أحدث من هالرد
       if (r && r.error === "key") { try { localStorage.removeItem("aa_key"); } catch (e) {} login("الرمز غير صحيح. اطلب الرابط من جديد."); return; }
-      if (!r || !r.ok) { err("لا يوجد اتصال. قد تكون الأرقام المعروضة قديمة."); return; }
+      if (!r || !r.ok) { $("sub").className = "live off"; err("لا يوجد اتصال. قد تكون الأرقام المعروضة قديمة."); return; }
       try { localStorage.setItem("aa_key", key); } catch (e) {}
       err(""); startBell(); skew = r.now - new Date().getTime();
       if (ad && !r.adm) { setAdmin(""); err("انتهت جلسة الأدمن. ادخل من جديد."); }
-      text($("sub"), "آخر تحديث " + clock(now()));
+      text($("sub"), "محدّثة " + clock(now())); $("sub").className = "live";
       var s = JSON.stringify(r.orders) + Math.floor(r.now / 6e4);
       if (s === raw) return;
       raw = s; loaded = true; orders = r.orders; draw();
@@ -229,31 +286,36 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   }
 
   /* ---------- الطلبات ---------- */
-  function link(p, label, href) { var s = el("span"), a = el("a", "btn", label); a.href = href; s.appendChild(a); p.appendChild(s); }
+  var IC = { tel: "M6 3h3l2 5-2.500 2a12 12 0 0 0 5.500 5.500l2-2.500 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z", wa: "M4 20l1.300-4A8 8 0 1 1 8 18.700zM9 9.500c0 3 2.500 5.500 5.500 5.500", map: "M12 21c4-5 6-8 6-11a6 6 0 0 0-12 0c0 3 2 6 6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", down: "M6 9l6 6 6-6" };
+  function ico(e, d, z) { var w = document.createElement("span"); w.innerHTML = '<svg width="' + (z || 20) + '" height="' + (z || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + IC[d] + '"/></svg>'; return e.appendChild(w.firstChild); }
+  function link(p, label, href, icon, cls) { var a = el("a", "btn" + (cls || "")); ico(a, icon); a.appendChild(document.createTextNode(label)); a.href = href; p.appendChild(a); }
   // طلب من أكثر من محل: سطر لكل محل مع تفاصيله
   function lines(o) { var f = o.from.split(" + "), w = o.what.split("\n"), a = []; if (f.length < 2 || f.length !== w.length) return null; for (var i = 0; i < f.length; i++) a.push((i + 1) + ". " + w[i] + "\nمن " + f[i]); return a; }
   // هاتف الزبون مكتوب، والضغط عليه يتصل
   function tel(o) { var a = el("a", "tel", o.phone); a.href = "tel:" + o.phone; return a; }
+  function stop(p, label, val, cls) { var x = el("p", cls || ""); x.appendChild(el("small", "", label)); x.appendChild(document.createTextNode(val)); p.appendChild(x); }
+  // تفاصيل الطلب كاملة: للطلب الجديد وللطلب المفتوح من السجل
+  function details(c, o) {
+    var L = lines(o), j, r = el("div", "route"), f;
+    if (L) { c.appendChild(el("p", "what", L.map(function (x) { return x.split("\nمن ")[0]; }).join("\n"))); f = o.from.split(" + "); for (j = 0; j < f.length; j++) stop(r, "المحل " + (j + 1), f[j]); }
+    else { c.appendChild(el("p", "what", o.what)); stop(r, "من", o.from); }
+    stop(r, "إلى", o.addr || "حسب الخريطة", "to"); c.appendChild(r);
+    var u = el("div", "cust"); u.appendChild(el("span", "", o.name || "بلا اسم")); u.appendChild(tel(o)); c.appendChild(u);
+    var d = el("div", "det"); d.appendChild(el("span", "", "أجرة التوصيل")); d.appendChild(el("b", "", fee(o) + " دينار")); c.appendChild(d);
+    var a = el("div", "acts");
+    link(a, "اتصل", "tel:" + o.phone, "tel", " pri");
+    link(a, "واتساب", "https://wa.me/962" + o.phone.slice(1) + "?text=" + encodeURIComponent("تم استلام طلبك" + (o.n ? " رقم " + o.n : "") + ":\n" + o.what), "wa");
+    if (o.map) link(a, "الخريطة", "https://maps.google.com/?q=" + o.map, "map");
+    c.appendChild(a);
+    var z = el("div", "sub2"); // خيارات ثانوية: الطلب محسوب دون الضغط على شيء
+    if (o.s === NEW) { z.appendChild(btn("ok", "تم التوصيل", function () { setState(o, OK); })); z.appendChild(btn("no", "إلغاء الطلب", function () { setState(o, NO); })); }
+    else z.appendChild(btn("", "إرجاعه إلى طلب جديد", function () { setState(o, NEW); }));
+    c.appendChild(z);
+  }
   function card(o) {
-    var c = el("div", "card"), min = Math.max(0, Math.floor((now() - o.t) / 6e4)), p;
-    c.appendChild(el("p", "mut", (o.n ? "طلب رقم " + o.n + "، " : "") + clock(o.t) + " (" + (min < 1 ? "وصل الآن" : "منذ " + mins(min)) + ")"));
-    p = el("p", "who", (o.name || "بلا اسم") + "  "); p.appendChild(tel(o)); c.appendChild(p);
-    var L = lines(o), j;
-    if (L) for (j = 0; j < L.length; j++) c.appendChild(el("p", "what", L[j])).style.marginBottom = "10px";
-    else { c.appendChild(el("p", "what", o.what)); c.appendChild(el("p", "line", "من: " + o.from)); }
-    c.appendChild(el("p", "line", "إلى: " + (o.addr || "حسب الخريطة")));
-    c.appendChild(el("p", "line", "أجرة التوصيل: " + fee(o) + " دينار"));
-    var r = el("div", "row " + (o.map ? "w3" : "w2"));
-    link(r, "اتصل", "tel:" + o.phone);
-    link(r, "واتساب", "https://wa.me/962" + o.phone.slice(1) + "?text=" + encodeURIComponent("تم استلام طلبك" + (o.n ? " رقم " + o.n : "") + ":\n" + o.what));
-    if (o.map) link(r, "الخريطة", "https://maps.google.com/?q=" + o.map);
-    c.appendChild(r);
-    // خيارات ثانوية: الطلب محسوب دون الضغط على شيء
-    var z = el("div", "row w2 sec"), s1 = el("span"), s2 = el("span");
-    s1.appendChild(btn("link ok", "تم التوصيل", function () { setState(o, OK); }));
-    s2.appendChild(btn("link no", "إلغاء الطلب", function () { setState(o, NO); }));
-    z.appendChild(s1); z.appendChild(s2); c.appendChild(z);
-    return c;
+    var c = el("div", "card"), min = Math.max(0, Math.floor((now() - o.t) / 6e4)), h = el("div", "hd");
+    h.appendChild(el("span", "num", o.n ? "طلب " + o.n : "طلب")); h.appendChild(el("span", "ago" + (min >= 30 ? " hot" : ""), (min < 1 ? "وصل الآن" : "منذ " + mins(min)) + "، " + clock(o.t)));
+    c.appendChild(h); details(c, o); return c;
   }
   // تنبيه عند وصول طلب جديد واللوحة مفتوحة: صوت واهتزاز وعدد في عنوان الصفحة
   var seen = null, audio = null;
@@ -281,9 +343,9 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     var a = [], i, l = $("list");
     for (i = 0; i < orders.length; i++) if (live(orders[i])) a.push(orders[i]);
     a.sort(function (p, q) { return q.t - p.t; }); // الأحدث أولاً
-    text($("n0"), (ad ? "الطلبات (" : "طلبات جديدة (") + a.length + ")");
+    text($("n0"), ad ? "الطلبات" : "طلبات جديدة"); if (a.length) $("n0").appendChild(el("span", "nb", a.length));
     l.innerHTML = "";
-    if (!a.length) l.appendChild(el("div", "card empty", loaded ? "لا توجد طلبات اليوم." : "جارٍ تحميل الطلبات..."));
+    if (!a.length) { i = el("div", "card empty"); if (loaded) { var pic = el("img"); pic.src = "icon-192.png"; pic.alt = ""; i.appendChild(pic); } i.appendChild(document.createTextNode(loaded ? "لا توجد طلبات جديدة الآن" : "جارٍ تحميل الطلبات...")); l.appendChild(i); }
     for (i = 0; i < a.length; i++) l.appendChild(card(a[i]));
   }
 
@@ -302,66 +364,57 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     r.list.sort(function (p, q) { return q.t - p.t; });
     return r;
   }
-  function setPer(a, n) { per = { a: a, n: n }; all = false; drawDash(); }
+  function setPer(a, n) { per = { a: a, n: n }; all = false; openId = ""; drawDash(); if (n > 1 || a < 2) $("days").scrollLeft = 0; }
   function kpi(label, val) { var s = el("span"); s.appendChild(el("b", "", val)); s.appendChild(el("span", "mut", label)); return s; }
 
+  var openId = "";
   function drawDash() {
     var s = stats(per.a, per.n), i, segs = ad ? [["اليوم", 0, 1], ["أمس", 1, 1], ["7 أيام", 0, 7], ["30 يوماً", 0, 30]] : [["اليوم", 0, 1], ["أمس", 1, 1]];
-    show("stat", !!ad); $("seg").className = "row seg " + (ad ? "w4" : "w2");
     var name = per.n > 1 ? "آخر " + (per.n === 7 ? "7 أيام" : "30 يوماً") : dayName(per.a);
+    show("stat", !!ad); show("topshops", !!ad);
     $("seg").innerHTML = "";
     for (i = 0; i < segs.length; i++) (function (g) {
-      var sp = el("span"), on = g[1] === per.a && g[2] === per.n, b = btn(on ? "on" : "", g[0], function () { setPer(g[1], g[2]); });
-      b.setAttribute("aria-pressed", on ? "true" : "false"); sp.appendChild(b); $("seg").appendChild(sp);
+      var on = g[1] === per.a && g[2] === per.n, b = btn(on ? "on" : "", null, function () { setPer(g[1], g[2]); });
+      b.appendChild(el("b", "", loaded ? stats(g[1], g[2]).ok : "…")); b.appendChild(document.createTextNode(g[0]));
+      b.setAttribute("aria-pressed", on ? "true" : "false"); $("seg").appendChild(b);
     })(segs[i]);
 
-    text($("htitle"), "الطلبات: " + name); text($("hnum"), loaded ? s.ok : "…");
-    var cmp = "";
-    if (per.n === 7) cmp = "الأسبوع السابق: " + count(stats(7, 7).ok);
-    else if (per.n === 1 && per.a < 30) cmp = (per.a === 0 ? "أمس: " : "اليوم السابق: ") + count(stats(per.a + 1, 1).ok);
-    text($("hcmp"), cmp);
-    var k = $("kpi"); k.innerHTML = "";
-    k.appendChild(kpi("دخل التوصيل", Math.round(s.sum * 100) / 100 + " دينار"));
-    k.appendChild(kpi("عدد الزبائن", s.who));
-    k.appendChild(kpi("أُكد توصيلها", s.done)); k.appendChild(kpi("طلبات ملغاة", s.no));
-
-    var vals = [], max = 0, best = -1, B = $("bars"), D = $("days"); B.innerHTML = ""; D.innerHTML = "";
-    for (i = 13; i >= 0; i--) { var n = stats(i, 1).ok; vals.push([i, n]); if (n > max) { max = n; best = i; } }
-    for (i = 0; i < vals.length; i++) (function (v) {
-      var on = per.n === 1 ? per.a === v[0] : v[0] < per.n, h = max ? Math.round(v[1] / max * 140) : 0;
-      var b = btn((on ? "on" : "") + (v[0] === best && per.n > 1 ? " max" : ""), null, function () { setPer(v[0], 1); });
-      if (per.n > 1 && v[0] !== best) b.className = on ? "on q" : "";
-      var bar = el("i"), lab = el("u", "", v[1]);
-      bar.style.height = (v[1] ? Math.max(h, 4) : 0) + "px"; lab.style.bottom = (h + 3) + "px";
-      if (per.n > 1 && v[0] !== best) lab.style.visibility = "hidden";
-      b.appendChild(bar); b.appendChild(lab);
-      b.title = dayName(v[0]) + ": " + count(v[1]); b.setAttribute("aria-label", b.title);
-      if (per.n > 1) { b.onmouseover = function () { lab.style.visibility = "visible"; }; b.onmouseout = function () { if (v[0] !== best) lab.style.visibility = "hidden"; }; }
-      B.appendChild(b); D.appendChild(el("span", on ? "on" : "", dayDate(dayNo(now()) - v[0]).getUTCDate()));
-    })(vals[i]);
-
-    var sh = [], q, S = $("shops"); S.innerHTML = "";
-    for (q in s.shops) if (s.shops.hasOwnProperty(q)) sh.push([q.slice(1), s.shops[q]]);
-    sh.sort(function (x, y) { return y[1] - x[1]; });
-    if (!sh.length) S.appendChild(el("p", "mut", "لا توجد طلبات في هذه الفترة."));
-    for (i = 0; i < sh.length && i < 5; i++) {
-      var w = el("div", "shop"), tr = el("div"), f = el("i"); w.appendChild(el("b", "", sh[i][1])); w.appendChild(document.createTextNode(sh[i][0]));
-      f.style.width = sh[i][1] / sh[0][1] * 100 + "%"; tr.appendChild(f); w.appendChild(tr); S.appendChild(w);
+    if (ad) {
+      var D = $("days"), left = D.scrollLeft, vals = [], max = 1;
+      for (i = 0; i < 30; i++) { vals.push(stats(i, 1).ok); if (vals[i] > max) max = vals[i]; }
+      D.innerHTML = "";
+      for (i = 0; i < 30; i++) (function (i) { // اليوم أولاً من اليمين
+        var d = dayDate(dayNo(now()) - i), on = per.n === 1 ? per.a === i : i < per.n, b = btn((per.n === 1 && on ? "on" : "") + (vals[i] ? "" : " z"), null, function () { setPer(i, 1); }), bar = el("i");
+        bar.style.height = (vals[i] ? Math.max(6, Math.round(vals[i] / max * 78)) : 0) + "px";
+        b.appendChild(el("b", "", vals[i])); b.appendChild(bar); b.appendChild(el("span", "", i === 0 ? "اليوم" : i === 1 ? "أمس" : WD[d.getUTCDay()])); b.appendChild(el("em", "", d.getUTCDate() + "/" + (d.getUTCMonth() + 1)));
+        b.setAttribute("aria-label", dayName(i) + ": " + count(vals[i])); b.setAttribute("aria-pressed", on ? "true" : "false"); D.appendChild(b);
+      })(i);
+      D.scrollLeft = left;
+      var k = $("kpi"); k.innerHTML = "";
+      k.appendChild(kpi("دينار توصيل", Math.round(s.sum * 100) / 100)); k.appendChild(kpi("زبائن", s.who)); k.appendChild(kpi("توصّلت", s.done)); k.appendChild(kpi("ملغاة", s.no));
+      var sh = [], q, S = $("shops"); S.innerHTML = "";
+      for (q in s.shops) if (s.shops.hasOwnProperty(q)) sh.push([q.slice(1), s.shops[q]]);
+      sh.sort(function (x, y) { return y[1] - x[1]; });
+      if (!sh.length) S.appendChild(el("p", "mut", "لا توجد طلبات في هذه الفترة."));
+      for (i = 0; i < sh.length && i < 5; i++) {
+        var w = el("div", "shop"), tr = el("div"), f = el("i"); w.appendChild(el("b", "", sh[i][1])); w.appendChild(document.createTextNode(sh[i][0]));
+        f.style.width = sh[i][1] / sh[0][1] * 100 + "%"; tr.appendChild(f); w.appendChild(tr); S.appendChild(w);
+      }
     }
 
     var L = $("log"), lim = all ? s.list.length : 20; L.innerHTML = ""; text($("ltitle"), "طلبات " + name);
-    if (!s.list.length) L.appendChild(el("p", "mut", "لا توجد طلبات في هذه الفترة."));
+    if (!s.list.length) L.appendChild(el("p", "empty", loaded ? "لا توجد طلبات " + (per.n > 1 ? "في هذه الفترة" : per.a === 0 ? "جديدة الآن" : per.a === 1 ? "أمس" : "في هذا اليوم") : "جارٍ التحميل..."));
     for (i = 0; i < s.list.length && i < lim; i++) (function (o) {
-      var d = el("div", "item"), t = o.t, w;
-      if (o.s !== NEW) d.appendChild(el("span", "st" + (o.s === NO ? " x" : ""), o.s === NO ? "ملغى" : "تم التوصيل"));
-      d.appendChild(el("b", "", (o.n ? o.n + ". " : "") + o.what.replace(/\n/g, "، ")));
-      w = el("p", "", (o.name || "بلا اسم") + "  "); w.appendChild(tel(o)); d.appendChild(w);
-      d.appendChild(el("p", "mut", o.from + " ← " + (o.addr || "حسب الخريطة")));
-      d.appendChild(el("p", "mut", (per.n > 1 ? dayName(dayNo(now()) - dayNo(t)) + "، " : "") + clock(t)));
-      if (o.s !== NEW && dayNo(t) === dayNo(now())) d.appendChild(btn("link", "تراجع", function () { setState(o, NEW); }));
-      L.appendChild(d);
+      var x = el("div", "o" + (o.id === openId ? " open" : "")), h = btn("oh", null, function () { openId = openId === o.id ? "" : o.id; drawDash(); }), t = el("span", "t"), e = el("span", "e");
+      h.appendChild(el("span", "num", o.n || "-"));
+      t.appendChild(el("b", "", o.what.replace(/\n/g, "، "))); t.appendChild(el("span", "", o.from)); h.appendChild(t);
+      e.appendChild(el("span", "st" + (o.s === OK ? " d" : o.s === NO ? " x" : ""), o.s === OK ? "توصّل" : o.s === NO ? "ملغى" : "جديد"));
+      e.appendChild(document.createTextNode((per.n > 1 ? dayDate(dayNo(o.t)).getUTCDate() + "/" + (dayDate(dayNo(o.t)).getUTCMonth() + 1) + " " : "") + clock(o.t))); h.appendChild(e); ico(h, "down", 18);
+      h.setAttribute("aria-expanded", o.id === openId ? "true" : "false"); x.appendChild(h);
+      if (o.id === openId) { var d = el("div", "od"); details(d, o); x.appendChild(d); }
+      L.appendChild(x);
     })(s.list[i]);
-    if (s.list.length > lim) L.appendChild(btn("", "عرض الكل (" + s.list.length + ")", function () { all = true; drawDash(); }));
+    if (s.list.length > lim) { var m = el("div", "od"); m.appendChild(btn("big", "عرض الكل (" + s.list.length + ")", function () { all = true; drawDash(); })); L.appendChild(m); }
   }
 
   /* ---------- تنبيهات الهاتف: تصل واللوحة مغلقة ---------- */
@@ -370,7 +423,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   var can = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   function bell(title, p, label, fn) { // بطاقة واضحة أعلى الطلبات إلى أن يعمل التنبيه
     text($("bellt"), title); text($("bellp"), p); $("bellb").innerHTML = "";
-    if (label) $("bellb").appendChild(btn("done", label, fn));
+    if (label) $("bellb").appendChild(btn("big pri", label, fn));
     show("bell", true); show("bellon", false);
   }
   function drawBell() {
@@ -463,7 +516,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     var f = [], sum = 0, worst = 1; for (i = 6; i > 0; i--) { sum += at[i]; f.unshift([ST[i], sum]); }
     rank($("vfun"), V ? f : [], V, "لا توجد زيارات في هذه الفترة.", true);
     for (i = 2; i < 6; i++) if (at[i] > at[worst]) worst = i;
-    text($("vdrop"), at[worst] ? "أكثر مكان يتركون عنده: " + LEFT[worst] + " (" + people(at[worst]) + ")." : "");
+    text($("vdrop"), at[worst] ? "أكثر مكان يتوقفون عنده: " + LEFT[worst] + " (" + people(at[worst]) + ")." : "");
     var c = top(cl, 12); rank($("vcl"), c, V, "لا توجد ضغطات بعد.", true);
     var ns2 = top(ns, 30); rank($("vnew"), ns2, ns2.length ? ns2[0][1] : 0, "لم يكتب أحد محلاً جديداً في هذه الفترة.");
     rank($("vsrc"), top(sr, 6), V, "لا توجد زيارات في هذه الفترة.", true);
@@ -481,26 +534,33 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
 
   function draw() { alertNew(); drawOrders(); drawDash(); }
   function go(p) { if (!p && window.matchMedia && matchMedia("(min-width: 960px)").matches) p = 1; page = p; // على الكمبيوتر: الطلبات ظاهرة دائماً بجانب اللوحة
-    show("orders", p === 0); show("dash", p === 1); show("vis", p === 2); for (var i = 0; i < 3; i++) $("n" + i).className = i === p ? "on" : ""; window.scrollTo(0, 0); if (p === 2) { drawVis(); loadVis(); } }
+    show("orders", p === 0); show("dash", p === 1); show("vis", p === 2); skin(); for (var i = 0; i < 3; i++) $("n" + i).className = (i === p ? "on" : "") + (i === 2 && !ad ? " hide" : ""); window.scrollTo(0, 0); if (p === 2) { drawVis(); loadVis(); } }
   function setAdmin(t) {
     ad = t; vis = null; per = { a: 0, n: 1 }; all = false; raw = "";
     try { if (t) sessionStorage.setItem("aa_ad", t); else sessionStorage.removeItem("aa_ad"); } catch (e) {}
     skin(); go(t ? 1 : 0); drawDash();
   }
   function skin() {
-    text($("n1"), ad ? "الداشبورد" : "سجل الطلبات"); drawOrders(); show("ns2", !!ad); show("adm", true);
-    $("nav").className = "row nav " + (ad ? "w3" : "w2"); text($("adm"), ad ? "خروج" : "أدمن");
+    text($("n1"), ad ? "الداشبورد" : "سجل الطلبات"); show("n2", !!ad); show("adm", true); show("ref", true); show("nav", true); drawOrders();
+    text($("admt"), ad ? "خروج" : "أدمن"); $("lock").setAttribute("d", ad ? "M8 11V8a4 4 0 0 1 7.700-1.500" : "M8 11V8a4 4 0 0 1 8 0v3");
   }
+  // تحديث يدوي، فوق التحديث التلقائي كل 30 ثانية
+  $("ref").onclick = function () {
+    var b = $("ref"), t = new Date().getTime();
+    b.disabled = true; b.className = "ib spin";
+    if (page === 2) loadVis();
+    refresh(function () { setTimeout(function () { b.disabled = false; b.className = /hide/.test(b.className) ? "ib hide" : "ib"; }, Math.max(0, 600 - (new Date().getTime() - t))); });
+  };
   var making = false;
   $("adm").onclick = function () {
     if (ad) { api({ a: "admin", d: "out" }, function () {}); setAdmin(""); refresh(); return; }
-    err(""); text($("adm"), "..."); $("adm").disabled = true;
+    err(""); $("adm").disabled = true;
     api({ a: "admin", d: "state" }, function (r) {
       $("adm").disabled = false; skin();
       if (!r || !r.ok) { err("لا يوجد اتصال. حاول مرة أخرى."); return; }
       making = !r.set; show("amake", making); text($("at"), making ? "اختر كلمة سر الأدمن (6 أحرف أو أكثر)" : "كلمة سر الأدمن");
       text($("ago"), making ? "حفظ ودخول" : "دخول"); $("apass").setAttribute("autocomplete", making ? "new-password" : "current-password");
-      $("apass").value = ""; $("acode").value = ""; show("main", false); show("adm", false); show("alogin", true); $(making ? "acode" : "apass").focus();
+      $("apass").value = ""; $("acode").value = ""; show("main", false); show("nav", false); show("adm", false); show("ref", false); show("alogin", true); $(making ? "acode" : "apass").focus();
     });
   };
   function closeAdmin() { $("apass").value = ""; show("alogin", false); show("main", true); skin(); }
