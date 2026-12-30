@@ -28,12 +28,12 @@ body { margin: 0; background: #eef1f6; color: #1d2b45; font-family: Baloo, -appl
 h1, h2, p { margin: 0; }
 .wind { opacity: 0; }
 .in { max-width: 540px; margin: 0 auto; }
-.top { background: #ffc629; overflow: hidden; }
-.top .in { padding: 20px 18px 0; }
+.top { background: #ffc629; overflow: hidden; border-bottom: 5px solid #1d2b45; }
+.top .in { padding: 13px 18px 0; }
 h1 { font-size: 34px; font-weight: 800; line-height: 1.25; }
-.top p { font-size: 20px; }
-.scene { display: block; width: 100%; height: auto; margin-top: -6px; }
-.wrap { max-width: 540px; margin: 0 auto; padding: 14px 12px 32px; }
+.top p { font-size: 18px; }
+.scene { display: block; width: 100%; height: 92px; margin: -12px 0 -3px; overflow: visible; }
+.wrap { max-width: 540px; margin: 0 auto; padding: 11px 12px 32px; }
 .card { background: #fff; border-radius: 20px; padding: 14px 16px; margin-bottom: 10px; }
 .q { display: block; font-size: 25px; font-weight: 700; line-height: 1.3; margin: 0 0 12px; }
 .n { float: right; width: 34px; height: 34px; margin-left: 10px; border-radius: 50%; background: #ffc629; text-align: center; font-size: 20px; line-height: 35px; font-weight: 700; }
@@ -65,7 +65,7 @@ button:focus:not(:focus-visible), .btn:focus:not(:focus-visible) { outline: none
 .sbox svg { position: absolute; right: 14px; top: 17px; color: #5f6c82; }
 .sbox input { padding-right: 46px; }
 .list { max-height: 246px; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; border: 2px solid #d5dce7; border-radius: 14px; }
-.hits { position: absolute; top: 100%; left: 0; right: 0; z-index: 9; margin-top: 4px; background: #fff; border-color: #1d2b45; -webkit-box-shadow: 0 10px 24px rgba(29,43,69,.22); box-shadow: 0 10px 24px rgba(29,43,69,.22); }
+.hits { position: absolute; top: 100%; left: 0; right: 0; z-index: 30; margin-top: 4px; background: #fff; border-color: #1d2b45; -webkit-box-shadow: 0 10px 24px rgba(29,43,69,.22); box-shadow: 0 10px 24px rgba(29,43,69,.22); }
 .hits .add { position: -webkit-sticky; position: sticky; bottom: 0; }
 .list button { display: block; width: 100%; min-height: 52px; padding: 9px 14px; border: 0; border-bottom: 1px solid #e3e8f0; background: #fff; font-size: 19px; line-height: 1.5; text-align: right; }
 .list button:last-child { border-bottom: 0; }
@@ -91,11 +91,12 @@ a.send { color: #fff; }
 .big svg { vertical-align: -5px; margin-left: 8px; }
 .loc { background: #1d2b45; color: #fff; }
 .loc.got { background: #fff; color: #1d2b45; border-color: #8c98ac; font-size: 18px; min-height: 48px; padding: 8px; }
-.send { background: #0f7a45; border-color: #0f7a45; color: #fff; font-size: 25px; min-height: 68px; }
+.send { background: #0f7a45; border-color: #0f7a45; color: #fff; font-size: 23px; min-height: 60px; }
 .send:active, .loc:active { opacity: .85; }
 .small .scene, .small .top p { display: none; }
 .small h1 { font-size: 25px; }
 .small .top .in { padding: 11px 18px; }
+.small .top { border-bottom: 0; }
 .two { margin: 0 -4px 10px; }
 .two:after { content: ""; display: table; clear: both; }
 .two span { float: right; width: 50%; padding: 0 4px; }
@@ -134,7 +135,13 @@ a.send { color: #fff; }
 .sum .ft b { float: left; font-size: 20px; font-weight: 700; }
 .sum .ft small { display: block; clear: both; color: #4b5870; font-size: 16px; }
 .back { display: block; margin: 4px auto 6px; min-height: 48px; padding: 8px 18px; }
-.bar { padding: 8px 0 6px; background: #eef1f6; }
+.bar { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 20; margin: 0 -12px; padding: 10px 12px 12px; background: #fff; border-top: 1px solid #d5dce7; box-shadow: 0 -4px 14px rgba(29,43,69,.1); }
+.bar .more { margin: 0 0 8px; min-height: 46px; padding: 6px; border-color: #8c98ac; font-size: 18px; font-weight: 600; }
+.bar i { font-style: normal; font-size: 16px; font-weight: 500; white-space: nowrap; }
+.bar .todo { background: #dfe5ee; border-color: #dfe5ee; color: #4b5870; }
+#call1 { min-height: 52px; padding: 9px 8px; margin: 0 0 11px; font-size: 19px; }
+.after #call1 { margin: 12px 0 0; }
+@media (max-height: 430px) { .bar { position: static; } } /* لوحة المفاتيح مفتوحة: لا يغطي الشريط ما يُكتب */
 .msg { border-radius: 14px; padding: 9px 14px; margin: 0 0 10px; font-size: 18px; }
 .good { background: #dcf3e5; color: #0a4c2b; }
 .warn { background: #fff0c4; color: #5a4100; }
@@ -154,13 +161,13 @@ a.send { color: #fff; }
   .sc { -webkit-animation: bob .22s .3s 8 alternate ease-in-out; animation: bob .22s .3s 8 alternate ease-in-out; }
   .wind { -webkit-animation: wind 1.7s .3s both; animation: wind 1.7s .3s both; }
   .still .ride, .still .sc, .still .wind { -webkit-animation: none; animation: none; }
-  @-webkit-keyframes ride { from { -webkit-transform: translateX(340px); } }
+  @-webkit-keyframes ride { from { -webkit-transform: translateX(600px); } }
   @-webkit-keyframes bob { to { -webkit-transform: translateY(-2px); } }
   @-webkit-keyframes wind { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
   .hop { -webkit-animation: hop .5s ease-out; animation: hop .5s ease-out; }
   @-webkit-keyframes hop { from { -webkit-transform: translateY(-30px); } 70% { -webkit-transform: translateY(4px); } }
   @keyframes hop { from { transform: translateY(-30px); } 70% { transform: translateY(4px); } }
-  @keyframes ride { from { transform: translateX(340px); } }
+  @keyframes ride { from { transform: translateX(600px); } }
   @keyframes bob { to { transform: translateY(-2px); } }
   @keyframes wind { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 }
@@ -171,12 +178,13 @@ a.send { color: #fff; }
   <h1>توصيل أبو علندا</h1>
   <p id="tag">اطلب ما تريد، ويصلك إلى باب بيتك بدينار</p>
 </div>
-<div class="in" style="padding:0"><svg class="scene" viewBox="0 0 360 144" aria-hidden="true"><g fill="#f2ac00"><path d="M0 80h44v60H0zM52 58h50v82H52zM110 92h46v48h-46zM206 70h52v70h-52zM266 48h44v92h-44zM318 84h42v56h-42zM60 46h14v12H60zM276 36h14v12h-14zM218 58h12v12h-12zM12 70h12v10H12z"/><path d="M178 140V60h12v80zM176 60c0-9 8-12 8-20 0 8 8 11 8 20z"/></g><g fill="#ffd65c"><path d="M10 92h9v11h-9zM26 92h9v11h-9zM62 70h10v12H62zM82 70h10v12H82zM62 92h10v12H62zM82 92h10v12H82zM120 104h9v11h-9zM138 104h9v11h-9zM216 82h10v12h-10zM238 82h10v12h-10zM276 62h9v12h-9zM292 62h9v12h-9zM276 84h9v12h-9zM292 84h9v12h-9zM328 96h9v11h-9zM344 96h9v11h-9z"/></g><path d="M0 139h360v5H0z" fill="#1d2b45"/><g class="ride"><g class="sc"><path d="M150 52h34a5 5 0 0 1 5 5v27a5 5 0 0 1-5 5h-34a5 5 0 0 1-5-5V57a5 5 0 0 1 5-5z" fill="#fff" stroke="#1d2b45" stroke-width="4"/><path d="M167 60v18M158 69h18" stroke="#0f7a45" stroke-width="0"/><path d="M156 71l8 8 14-16" fill="none" stroke="#0f7a45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 118h42c2-16 12-24 26-24h22c7 0 10 6 10 12v12h-14" fill="#e2532f" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><path d="M78 124c0-14 8-22 18-26l-9-38" fill="none" stroke="#1d2b45" stroke-width="5" stroke-linecap="round"/><path d="M74 62l16-4" stroke="#1d2b45" stroke-width="6" stroke-linecap="round"/><path d="M62 116c2-12 12-18 24-16l12 18z" fill="#e2532f" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><path d="M136 92l-18 4-4 20" fill="none" stroke="#1d2b45" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 54h14c5 0 8 4 8 9v30h-22c-5 0-7-3-7-8V62c0-5 3-8 7-8z" fill="#2f6fd0" stroke="#1d2b45" stroke-width="4"/><path d="M124 64l-14 10-18-10" fill="none" stroke="#1d2b45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="126" cy="36" r="14" fill="#f3c39b" stroke="#1d2b45" stroke-width="4"/><path d="M110 35c0-12 8-19 18-19s17 8 17 19z" fill="#fff" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><circle cx="78" cy="126" r="13" fill="#fff" stroke="#1d2b45" stroke-width="6"/><circle cx="172" cy="126" r="13" fill="#fff" stroke="#1d2b45" stroke-width="6"/></g><path class="wind" d="M212 72h40M222 92h54M210 112h34" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></svg></div></div>
+<div class="in" style="padding:0"><svg class="scene" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 360 144" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g id="sky"><g fill="#f2ac00"><path d="M0 80h44v60H0zM52 58h50v82H52zM110 92h46v48h-46zM206 70h52v70h-52zM266 48h44v92h-44zM318 84h42v56h-42zM60 46h14v12H60zM276 36h14v12h-14zM218 58h12v12h-12zM12 70h12v10H12z"/><path d="M178 140V60h12v80zM176 60c0-9 8-12 8-20 0 8 8 11 8 20z"/></g><g fill="#ffd65c"><path d="M10 92h9v11h-9zM26 92h9v11h-9zM62 70h10v12H62zM82 70h10v12H82zM62 92h10v12H62zM82 92h10v12H82zM120 104h9v11h-9zM138 104h9v11h-9zM216 82h10v12h-10zM238 82h10v12h-10zM276 62h9v12h-9zM292 62h9v12h-9zM276 84h9v12h-9zM292 84h9v12h-9zM328 96h9v11h-9zM344 96h9v11h-9z"/></g></g><use href="#sky" xlink:href="#sky" x="-360"/><use href="#sky" xlink:href="#sky" x="360"/><path d="M-400 139h1160v5H-400z" fill="#1d2b45"/><g class="ride"><g class="sc"><path d="M150 52h34a5 5 0 0 1 5 5v27a5 5 0 0 1-5 5h-34a5 5 0 0 1-5-5V57a5 5 0 0 1 5-5z" fill="#fff" stroke="#1d2b45" stroke-width="4"/><path d="M167 60v18M158 69h18" stroke="#0f7a45" stroke-width="0"/><path d="M156 71l8 8 14-16" fill="none" stroke="#0f7a45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 118h42c2-16 12-24 26-24h22c7 0 10 6 10 12v12h-14" fill="#e2532f" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><path d="M78 124c0-14 8-22 18-26l-9-38" fill="none" stroke="#1d2b45" stroke-width="5" stroke-linecap="round"/><path d="M74 62l16-4" stroke="#1d2b45" stroke-width="6" stroke-linecap="round"/><path d="M62 116c2-12 12-18 24-16l12 18z" fill="#e2532f" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><path d="M136 92l-18 4-4 20" fill="none" stroke="#1d2b45" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 54h14c5 0 8 4 8 9v30h-22c-5 0-7-3-7-8V62c0-5 3-8 7-8z" fill="#2f6fd0" stroke="#1d2b45" stroke-width="4"/><path d="M124 64l-14 10-18-10" fill="none" stroke="#1d2b45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="126" cy="36" r="14" fill="#f3c39b" stroke="#1d2b45" stroke-width="4"/><path d="M110 35c0-12 8-19 18-19s17 8 17 19z" fill="#fff" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/><circle cx="78" cy="126" r="13" fill="#fff" stroke="#1d2b45" stroke-width="6"/><circle cx="172" cy="126" r="13" fill="#fff" stroke="#1d2b45" stroke-width="6"/></g><path class="wind" d="M212 72h40M222 92h54M210 112h34" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></svg></div></div>
 
 <div class="wrap">
   <noscript><div class="card">تحتاج الصفحة إلى متصفح أحدث. اتصل بنا على <a href="tel:0790802764">0790802764</a></div></noscript>
 
   <form id="order" class="hide" novalidate>
+    <a id="call1" class="big"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.500 2a12 12 0 0 0 5.500 5.500l2-2.500 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>لا ترغب في الكتابة؟ اتصل بنا الآن</a>
     <div id="s1">
     <div id="bag"></div>
     <div id="ed">
@@ -199,8 +207,6 @@ a.send { color: #fff; }
       <button type="button" id="cancel" class="link hide">إلغاء هذا الطلب</button>
     </div>
     </div>
-    <button type="button" id="more" class="big more hide">إضافة طلب آخر <span class="fee">+ <span id="extra"></span></span></button>
-
     </div>
     <div id="s2" class="hide">
     <div class="card" id="c-addr">
@@ -236,9 +242,8 @@ a.send { color: #fff; }
       <div class="card sum"><h2 class="q" style="margin:10px 0 4px">ملخص الطلب</h2><div id="sum"></div></div>
     </div>
 
-    <div class="bar" id="bar"><p class="total" id="totalp">أجرة التوصيل: <b id="total"></b></p><div id="offline" class="msg err hide" role="alert" style="margin:0 0 8px">لا يوجد اتصال بالإنترنت. طلبك محفوظ هنا، فحاول مرة أخرى بعد قليل.</div><button type="submit" class="big send" id="go">متابعة</button>
-    <button type="button" id="back" class="link back hide">رجوع</button></div>
-    <a id="call1" class="big"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.500 2a12 12 0 0 0 5.500 5.500l2-2.500 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>لا ترغب في الكتابة؟ اتصل بنا الآن</a>
+    <div class="bar" id="bar"><div id="offline" class="msg err hide" role="alert" style="margin:0 0 8px">لا يوجد اتصال بالإنترنت. طلبك محفوظ هنا، فحاول مرة أخرى بعد قليل.</div><button type="button" id="more" class="big more hide">+ بدك كمان طلب من محل ثاني؟</button><button type="submit" class="big send" id="go"><span id="gol">متابعة</span> <i id="gof">(التوصيل <span id="total"></span>)</i></button></div>
+    <button type="button" id="back" class="link back hide">رجوع</button>
   </form>
 
   <div id="done" class="card done hide">
@@ -333,6 +338,13 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     text($("e-name"), n ? "الاسم قصير. اكتب حرفين على الأقل" : "اكتب اسمك");
     text($("e-phone"), trim($("phone").value) ? "الرقم غير مكتمل. يجب أن يبدأ بـ 07 ويتكون من 10 أرقام" : "اكتب رقم هاتفك");
   }
+  /* نص الزر يقول الخطوة الناقصة، ويبقى قابلاً للضغط ليشير إليها */
+  function goLabel(f, w) {
+    var need = "";
+    if (step === 1 && !editing && open && !(items.length && !f && !w)) need = !f ? "اختر المحل أولاً" : !full(w) ? "اكتب طلبك" : "";
+    text($("gol"), need || (step === 3 ? "تأكيد الطلب" : editing ? "حفظ التعديل" : "متابعة"));
+    $("go").className = "big send" + (need ? " todo" : "");
+  }
   function check() {
     say();
     var w = trim($("what").value), f = one || trim($("from").value), a = trim($("addr").value), p = jo($("phone").value);
@@ -343,7 +355,8 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     if (byMap() ? pinned() : full(a)) show("e-addr", false);
     if (p) show("e-phone", false);
     // «إضافة طلب آخر» تظهر تحت التفاصيل بعد اكتمال الطلب الحالي
-    show("more", items.length + (open ? 1 : 0) < MAX && (open ? !!f && w.length > 1 : items.length > 0));
+    show("more", step === 1 && items.length + (open ? 1 : 0) < MAX && (open ? !!f && w.length > 1 : items.length > 0));
+    goLabel(f, w);
     text($("total"), money(fee(items.length + (open && (f || w) ? 1 : 0))));
     if (ready && !sent) put("aa_draft", w || one || items.length ? { i: items, o: one, w: w, a: trim($("addr").value), t: new Date().getTime() } : null);
   }
@@ -392,7 +405,6 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   var price = cfg.price || 1, extra = cfg.extra || 0;
   function money(v) { return v === 0.5 ? "نصف دينار" : v === 1 ? "دينار واحد" : v === 1.5 ? "دينار ونصف" : v === 2 ? "ديناران" : v === 2.5 ? "ديناران ونصف" : v + " دينار"; }
   function fee(n) { return price + extra * Math.max(0, n - 1); }
-  text($("extra"), money(extra));
 
   /* كل طلب {n: المحل، c: رقم النوع أو -1، w: التفاصيل}. items: المكتملة، و one مع حقل التفاصيل: ما يُكتب الآن */
   function drawPlaces() {
@@ -419,7 +431,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     n = trim(n).replace(/\s*\+\s*/g, " ");
     if (n) one = { n: n, c: c };
     $("from").value = ""; hideHits(); openCat(-1); drawPlaces();
-    $("from").blur(); reveal($("c-from"));
+    $("from").blur(); if (one) reveal($("c-what"), 0, 58); else reveal($("c-from")); // الاقتراحات الجاهزة تظهر فوق الشريط
   }
   function removePlace() {
     var c = one.c, k, p = parts(), was = p.length;
@@ -545,11 +557,11 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   function hideHits() { show("hits", false); }
 
   // يحرّك الشاشة أقل مسافة ممكنة ليظهر العنصر، ولا يحرّكها إن كان ظاهراً
-  function reveal(e, need) {
+  function reveal(e, need, pad) {
     var b = e.getBoundingClientRect(), v = window.visualViewport, top = v ? v.offsetTop : 0;
     var end = v ? v.offsetTop + v.height : window.innerHeight, bar = $("bar").getBoundingClientRect().top;
     if (e.id !== "hits" && bar < end && bar > 0) end = bar;
-    var d = b.top + Math.min(b.height, need || b.height) + 8 - end, up = b.top - top - (e.id === "hits" ? 70 : 8);
+    var d = b.top + Math.min(b.height, need || b.height) + 8 + (pad || 0) - end, up = b.top - top - (e.id === "hits" ? 70 : 8);
     d = up < 0 ? up : d > 0 ? Math.min(d, up) : 0;
     if (Math.abs(d) < 2) return;
     if ("scrollBehavior" in document.documentElement.style) window.scrollBy({ top: d, left: 0, behavior: "smooth" }); else window.scrollBy(0, d);
@@ -762,7 +774,9 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     $("order").style.pointerEvents = "none"; clearTimeout(hold); hold = setTimeout(function () { $("order").style.pointerEvents = ""; }, 500);
     for (i = 1; i < 4; i++) show("s" + i, i === n);
     document.body.className = n > 1 ? "small" : ""; if (n > 1) document.documentElement.className = "still"; // الحركة مرة واحدة عند الفتح
-    text($("go"), n === 3 ? "تأكيد الطلب" : editing ? "حفظ التعديل" : "متابعة"); show("back", n > 1); show("totalp", n === 1); show("offline", false);
+    goLabel(one || trim($("from").value), $("what").value); show("back", n > 1); show("gof", n === 1 && !editing); if (n === 1) check(); else show("more", false);
+    // زر الاتصال: أول الصفحة في الخطوة الأولى، وآخرها بعد ذلك
+    var f = $("order"), call = $("call1"); f.className = f.className.replace(/\s*\bafter\b/g, "") + (n > 1 ? " after" : ""); if (n > 1) f.appendChild(call); else f.insertBefore(call, f.firstChild); show("offline", false);
     if (!quiet) try { history.pushState({ s: n }, ""); } catch (e) {}
     window.scrollTo(0, 0);
     show("c-addr", !(editing && editing.part === "phone")); show("c-phone", !(editing && editing.part === "addr"));

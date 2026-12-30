@@ -112,6 +112,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
       <div class="card"><p class="herot" id="vtitle"></p><p class="hero" id="vnum"></p><p class="mut" id="vsub"></p><div class="row w2 kpi" id="vkpi"></div></div>
       <div class="card"><h2>إلى أين وصلوا</h2><div id="vfun"></div><p class="line" id="vdrop" style="margin-top:12px"></p></div>
       <div class="card"><h2>على ماذا يضغطون</h2><div id="vcl"></div></div>
+      <div class="card"><h2>محلات كتبها الزبائن وليست في القائمة</h2><div id="vnew"></div></div>
       <div class="card"><h2>من أين جاؤوا</h2><div id="vsrc"></div></div>
       <div class="card"><h2>آخر الزيارات</h2><div id="vlog"></div></div>
     </div>
@@ -431,12 +432,12 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     })(segs[i]);
     text($("vtitle"), "زوار الرابط: " + (vper[1] > 1 ? "آخر " + (vper[1] === 7 ? "7 أيام" : "30 يوماً") : dayName(vper[0])));
     if (!vis) { text($("vnum"), "…"); return; }
-    var last = dayNo(now()) - vper[0], first = last - vper[1] + 1, a = [], who = {}, n = 0, fresh = 0, call = 0, sec = 0, at = [0, 0, 0, 0, 0, 0, 0], cl = {}, sr = {}, o;
+    var last = dayNo(now()) - vper[0], first = last - vper[1] + 1, a = [], who = {}, n = 0, fresh = 0, call = 0, sec = 0, at = [0, 0, 0, 0, 0, 0, 0], cl = {}, ns = {}, sr = {}, o;
     for (i = 0; i < vis.length; i++) { j = dayNo(vis[i][0]); if (j >= first && j <= last && !vis[i][10]) a.push(vis[i]); } // من عاد ليتابع طلبه لا يُحسب
     for (i = 0; i < a.length; i++) {
       o = a[i]; if (!who["$" + o[9]]) { who["$" + o[9]] = 1; n++; if (o[3]) fresh++; }
       at[o[4]]++; call += o[6]; sec += o[5]; sr["$" + o[1]] = (sr["$" + o[1]] || 0) + 1;
-      try { k = JSON.parse(o[8]); for (j in k) if (k.hasOwnProperty(j)) cl["$" + j] = (cl["$" + j] || 0) + 1; } catch (e) {} // كم زيارة ضغطت، لا كم ضغطة
+      try { k = JSON.parse(o[8]); for (j in k) if (k.hasOwnProperty(j)) { if (j.indexOf("محل جديد: ") === 0) ns["$" + j.slice(10)] = (ns["$" + j.slice(10)] || 0) + 1; else cl["$" + j] = (cl["$" + j] || 0) + 1; } } catch (e) {} // كم زيارة ضغطت، لا كم ضغطة
     }
     function top(m, lim) { var r = [], q; for (q in m) if (m.hasOwnProperty(q)) r.push([q.slice(1), m[q]]); r.sort(function (x, y) { return y[1] - x[1]; }); return r.slice(0, lim); }
     var V = a.length;
@@ -449,6 +450,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     for (i = 2; i < 6; i++) if (at[i] > at[worst]) worst = i;
     text($("vdrop"), at[worst] ? "أكثر مكان يتركون عنده: " + LEFT[worst] + " (" + people(at[worst]) + ")." : "");
     var c = top(cl, 12); rank($("vcl"), c, V, "لا توجد ضغطات بعد.", true);
+    var ns2 = top(ns, 30); rank($("vnew"), ns2, ns2.length ? ns2[0][1] : 0, "لم يكتب أحد محلاً جديداً في هذه الفترة.");
     rank($("vsrc"), top(sr, 6), V, "لا توجد زيارات في هذه الفترة.", true);
     var L = $("vlog"); L.innerHTML = ""; a.sort(function (x, y) { return y[0] - x[0]; });
     if (!V) L.appendChild(el("p", "mut", "لا توجد زيارات في هذه الفترة."));

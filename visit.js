@@ -1,4 +1,5 @@
 /* عدّاد الزيارات: إلى أي خطوة وصل الزائر وعلى ماذا ضغط. لا يقرأ الاسم ولا الهاتف ولا العنوان ولا نص الطلب.
+   يحفظ اسم المحل الذي كتبه الزائر إن لم يكن في قائمتنا («محل جديد: ...»)، لنعرف أي محل نضيف.
    ملف منفصل عمداً: أي خلل فيه لا يؤثر على الطلب */
 (function () {
   try {
@@ -36,6 +37,22 @@
     function later() { dirty = true; if (!timer) timer = setTimeout(send, 6000); }
     function note(label, quiet) { if (!quiet) s.last = label; if (s.cl[label] || Object.keys(s.cl).length < 25) s.cl[label] = (s.cl[label] || 0) + 1; later(); }
 
+    /* محل كتبه الزائر وليس في القائمة */
+    var typed = {};
+    function plain(t) { return t.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").toLowerCase(); }
+    function known(n) {
+      var i, k; n = plain(n);
+      if (/^اقرب /.test(n)) return true;
+      for (i = 0; i < SHOPS.length; i++) for (k = 2; k < 5; k += 2) if (SHOPS[i][k]) for (var j = 0; j < SHOPS[i][k].length; j++) if (plain(SHOPS[i][k][j]) === n) return true;
+      return false;
+    }
+    function shop() {
+      var e = document.querySelector("#places .place"), n = e ? txt(e) : "";
+      if (!n || typed[n] || typeof SHOPS === "undefined") return;
+      typed[n] = 1;
+      if (!known(n) && !/[0-9\u0660-\u0669]{6,}/.test(n)) { s.cl["محل جديد: " + n.slice(0, 34)] = 1; later(); }
+    }
+
     /* إلى أين وصل */
     function stage() {
       var n = 1;
@@ -47,7 +64,7 @@
       if (n > s.st) { s.st = n; dirty = true; if (n >= 4) send(); else later(); }
     }
     var ERR = { "e-from": "نقص: اسم المحل", "e-what": "نقص: تفاصيل الطلب", "e-addr": "نقص: العنوان", "e-name": "نقص: الاسم", "e-phone": "نقص: رقم هاتف صحيح" };
-    var IDS = { find: "زر البحث", more: "إضافة طلب آخر", back: "رجوع", "m-cur": "موقعي الحالي", "m-oth": "موقع آخر", again: "افتح واتساب", "new": "طلب جديد", phonechg: "تغيير الهاتف", cancel: "إلغاء طلب إضافي" };
+    var IDS = { find: "زر البحث", more: "إضافة طلب آخر", back: "رجوع", "w-write": "اكتب مكانك", "w-map": "اختره على الخريطة", "m-cur": "موقعي الحالي", "m-oth": "موقع آخر", again: "افتح واتساب", "new": "طلب جديد", phonechg: "تغيير الهاتف", cancel: "إلغاء طلب إضافي" };
     var FLD = { from: "كتابة اسم المحل", what: "كتابة الطلب", addr: "كتابة العنوان", name: "كتابة الاسم", phone: "كتابة الهاتف" };
     function txt(e) { return (e.textContent || "").replace(/\s+/g, " ").replace(/^ | $/g, "").slice(0, 40); }
     document.addEventListener("click", function (ev) {
@@ -58,7 +75,7 @@
         if (b.id === "call1" || b.id === "call2") { s.call = 1; note("اتصال هاتفي"); send(); return; }
         if (b.id === "go") {
           note(on("s3") ? "تأكيد الطلب" : on("s2") ? "متابعة من العنوان" : "متابعة من الطلب");
-          setTimeout(function () { for (var k in ERR) if (on(k)) note(ERR[k]); stage(); }, 350);
+          shop(); setTimeout(function () { shop(); for (var k in ERR) if (on(k)) note(ERR[k]); stage(); }, 350);
           return;
         }
         if (IDS[b.id]) { note(IDS[b.id]); return; }
@@ -73,7 +90,7 @@
     var seen = {};
     document.addEventListener("focusin", function (ev) { var l = FLD[ev.target.id]; if (!l) return; s.last = l; if (!seen[l]) { seen[l] = 1; note(l); } });
     var geo = false;
-    setInterval(function () { try { stage(); if (!geo && on("locmsg") && /لم يُسمح/.test($("locmsg").textContent)) { geo = true; note("رفض إذن الموقع", true); } } catch (x) {} }, 1000);
+    setInterval(function () { try { stage(); shop(); if (!geo && on("s2") && $("ways") && on("ways")) { geo = true; note("رفض إذن الموقع", true); } if (!geo && on("locmsg") && /لم يُسمح/.test($("locmsg").textContent)) { geo = true; note("رفض إذن الموقع", true); } } catch (x) {} }, 1000);
     document.addEventListener("visibilitychange", function () { if (document.hidden) { stage(); dirty = true; send(); } else since = new Date().getTime(); });
     window.addEventListener("pagehide", function () { dirty = true; send(); });
     setTimeout(send, 1500);
