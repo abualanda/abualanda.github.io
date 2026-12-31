@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجّل ككابتن مع توصيل أبو علندا</title>
+<meta name="description" content="عبّئ معلوماتك في دقيقة، ونتواصل معك عند الحاجة إن شاء الله.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="سجّل ككابتن مع توصيل أبو علندا">
+<meta property="og:description" content="عبّئ معلوماتك في دقيقة، ونتواصل معك عند الحاجة إن شاء الله.">
+<meta property="og:url" content="https://abualanda.github.io/join.html">
+<meta property="og:image" content="https://abualanda.github.io/share.png">
+<meta name="theme-color" content="#ffc629">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face { font-family: Baloo; font-weight: 400 800; font-display: swap; src: url(font-la.woff2) format("woff2"); unicode-range: U+20-7E, U+A0-FF, U+2013-2026; }
+@font-face { font-family: Baloo; font-weight: 400 800; font-display: swap; src: url(font-ar.woff2) format("woff2"); unicode-range: U+60C-6FF, U+FB51-FEFA; }
+* { -webkit-box-sizing: border-box; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #eef1f6; color: #1d2b45; font-family: Baloo, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, Arial, sans-serif; font-size: 19px; line-height: 1.5; }
+.hide { display: none !important; }
+h1, h2, p { margin: 0; }
+.top { background: #ffc629; border-bottom: 5px solid #1d2b45; padding: 16px 18px 14px; }
+.top div { max-width: 540px; margin: 0 auto; }
+h1 { font-size: 32px; font-weight: 800; line-height: 1.25; }
+.wrap { max-width: 540px; margin: 0 auto; padding: 12px 12px 32px; }
+.card { background: #fff; border-radius: 20px; padding: 14px 16px; margin-bottom: 10px; }
+label, .q { display: block; font-size: 21px; font-weight: 700; margin: 0 0 7px; }
+label i, .q i { font-style: normal; font-weight: 500; font-size: 17px; color: #4b5870; }
+.f + .f { margin-top: 16px; }
+input, textarea { display: block; width: 100%; font-family: inherit; font-size: 20px; line-height: 1.5; color: #1d2b45; background: #f6f8fb; border: 2px solid #8c98ac; border-radius: 14px; padding: 10px 14px; margin: 0; -webkit-appearance: none; appearance: none; }
+textarea { height: 82px; resize: none; }
+input:focus, textarea:focus { background: #fff; border-color: #1d2b45; outline: 3px solid #ffc629; }
+input[type=tel] { direction: ltr; text-align: right; letter-spacing: 1px; }
+::placeholder { color: #5f6c82; opacity: 1; letter-spacing: 0; }
+button { font-family: inherit; color: #1d2b45; cursor: pointer; -webkit-appearance: none; appearance: none; }
+button:focus { outline: 3px solid #1d2b45; outline-offset: 2px; }
+button:focus:not(:focus-visible) { outline: none; }
+.pick { margin: 0 -4px -8px; overflow: hidden; }
+.pick button { float: right; margin: 0 4px 8px; min-height: 48px; padding: 7px 17px; border: 2px solid #b9c3d3; border-radius: 24px; background: #fff; font-size: 18px; font-weight: 600; line-height: 1.6; }
+.pick .on { background: #ffc629; border-color: #1d2b45; }
+.err { background: #fde4df; color: #8c1d0c; font-weight: 600; border-radius: 14px; padding: 9px 14px; margin: 9px 0 0; font-size: 18px; }
+.big { display: block; width: 100%; min-height: 60px; padding: 12px 10px; border: 2px solid #1d2b45; border-radius: 16px; background: #ffc629; font-size: 22px; font-weight: 700; }
+.big:disabled { background: #dfe5ee; border-color: #dfe5ee; color: #4b5870; }
+.note { font-size: 17px; color: #4b5870; text-align: center; margin: 0 6px 12px; }
+.done { text-align: center; padding: 30px 18px; }
+.done h2 { font-size: 30px; font-weight: 800; line-height: 1.35; margin: 12px 0 6px; }
+.trap { position: absolute; top: 0; right: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="top"><div><h1>سجّل ككابتن معنا</h1><p>عبّئ معلوماتك، ونتواصل معك عند الحاجة إن شاء الله.</p></div></div>
+<div class="wrap">
+  <form id="form" novalidate>
+    <div class="card">
+      <div class="f"><label for="name">الاسم</label><input id="name" maxlength="60" autocomplete="name"><p class="err hide" id="e-name"></p></div>
+      <div class="f"><label for="phone">رقم الهاتف</label><input id="phone" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="07XXXXXXXX"><p class="err hide" id="e-phone"></p></div>
+      <div class="f"><label for="area">أين تسكن؟</label><input id="area" maxlength="60" placeholder="مثال: أبو علندا، قرب دوار البنزين"><p class="err hide" id="e-area"></p></div>
+    </div>
+    <div class="card">
+      <div class="f"><p class="q" id="q-v">بماذا توصّل؟</p><div class="pick" id="v" role="group" aria-labelledby="q-v"></div><p class="err hide" id="e-v"></p></div>
+      <div class="f"><label for="car">نوعها وموديلها <i>(اختياري)</i></label><input id="car" maxlength="60" placeholder="مثال: كيا سيفيا 2005"></div>
+    </div>
+    <div class="card">
+      <div class="f"><p class="q" id="q-t">متى تكون متفرغاً؟ <i>(اختر أكثر من وقت)</i></p><div class="pick" id="t" role="group" aria-labelledby="q-t"></div><p class="err hide" id="e-t"></p></div>
+      <div class="f"><p class="q" id="q-d">في أي أيام؟</p><div class="pick" id="d" role="group" aria-labelledby="q-d"></div><p class="err hide" id="e-d"></p></div>
+      <div class="f"><label for="note">ملاحظات <i>(اختياري)</i></label><textarea id="note" maxlength="200" placeholder="مثال: عملت في التوصيل سابقاً"></textarea></div>
+    </div>
+    <input class="trap" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="note">تصل معلوماتك إلى إدارة توصيل أبو علندا فقط، ونستخدمها للتواصل معك.</p>
+    <p class="err hide" id="e-net" style="margin:0 0 10px"></p>
+    <button class="big" id="go" type="submit">إرسال</button>
+  </form>
+  <div class="card done hide" id="done" tabindex="-1">
+    <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#0f7a45"/><path d="M20 37l11 11 21-23" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2>وصلتنا معلوماتك</h2><p>أهلاً وسهلاً بك. نتواصل معك عند الحاجة إن شاء الله.</p>
+  </div>
+</div>
+<script src="config.js"></script>
+<script>
+(function () {
+  function $(i) { return document.getElementById(i); }
+  function show(i, v) { $(i).className = $(i).className.replace(/ ?hide/g, "") + (v ? "" : " hide"); }
+  function trim(s) { return String(s).replace(/\s+/g, " ").replace(/^ | $/g, ""); }
+  var P = { v: { one: 1, o: ["سكوتر", "سيارة", "باص صغير", "دراجة هوائية", "غير ذلك"] }, t: { o: ["صباحاً 9 - 12", "ظهراً 12 - 4", "عصراً 4 - 8", "مساءً 8 - 12", "بعد 12 ليلاً"] }, d: { one: 1, o: ["كل الأيام", "الجمعة والسبت فقط", "أيام الدوام فقط", "حسب الظروف"] } }, sel = { v: {}, t: {}, d: {} };
+  function err(k, m) { $("e-" + k).textContent = m || ""; show("e-" + k, !!m); }
+  function build(k) {
+    var i, b;
+    for (i = 0; i < P[k].o.length; i++) {
+      b = document.createElement("button"); b.type = "button"; b.appendChild(document.createTextNode(P[k].o[i])); b.setAttribute("aria-pressed", "false");
+      b.onclick = (function (w) { return function () { var on = !sel[k][w]; if (P[k].one) sel[k] = {}; sel[k][w] = on; paint(k); err(k, ""); }; })(P[k].o[i]);
+      $(k).appendChild(b);
+    }
+  }
+  function paint(k) { var c = $(k).children, i, on; for (i = 0; i < c.length; i++) { on = !!sel[k][P[k].o[i]]; c[i].className = on ? "on" : ""; c[i].setAttribute("aria-pressed", String(on)); } }
+  function got(k) { var a = [], i; for (i = 0; i < P[k].o.length; i++) if (sel[k][P[k].o[i]]) a.push(P[k].o[i]); return a.join("، "); }
+  // أرقام عربية أو إنجليزية، مع مفتاح الأردن أو بدونه
+  function phone(s) {
+    s = String(s).replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; }).replace(/\D/g, "").replace(/^(00962|962)0?/, "0");
+    if (/^7[789]\d{7}$/.test(s)) s = "0" + s;
+    return /^07[789]\d{7}$/.test(s) ? s : "";
+  }
+  build("v"); build("t"); build("d");
+  var busy = false, T = ["name", "phone", "area"], i;
+  for (i = 0; i < 3; i++) $(T[i]).oninput = (function (k) { return function () { err(k, ""); }; })(T[i]);
+  function end(ok, m) { busy = false; $("go").disabled = false; $("go").textContent = "إرسال"; if (ok) { show("form", false); show("done", true); window.scrollTo(0, 0); $("done").focus(); } else err("net", m); }
+  $("form").onsubmit = function (e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (busy) return false;
+    var n = trim($("name").value), p = phone($("phone").value), a = trim($("area").value), bad = "";
+    err("net", "");
+    function no(k, m) { err(k, m); if (!bad) bad = k; }
+    if (n.length < 2) no("name", "اكتب اسمك."); if (!p) no("phone", "اكتب رقماً صحيحاً من 10 أرقام يبدأ بـ 07."); if (a.length < 2) no("area", "اكتب مكان سكنك.");
+    if (!got("v")) no("v", "اختر وسيلة التوصيل."); if (!got("t")) no("t", "اختر وقتاً واحداً على الأقل."); if (!got("d")) no("d", "اختر الأيام.");
+    if (bad) { $(bad).scrollIntoView(); window.scrollBy(0, -60); if ($(bad).focus) $(bad).focus(); return false; }
+    busy = true; $("go").disabled = true; $("go").textContent = "جارٍ الإرسال...";
+    var x = new XMLHttpRequest(), fin = false, fail = "لم تصل المعلومات. تأكد من الإنترنت واضغط إرسال مرة أخرى.";
+    function f() { if (fin) return; fin = true; var r = null; try { r = JSON.parse(x.responseText); } catch (q) {} end(!!(r && r.ok), fail); }
+    x.open("POST", CONFIG.sheet); x.timeout = 20000; x.setRequestHeader("Content-Type", "text/plain;charset=utf-8"); x.onload = x.onerror = x.ontimeout = f;
+    x.send(JSON.stringify({ a: "join", name: n, phone: p, area: a, v: got("v"), car: trim($("car").value), t: got("t"), d: got("d"), note: trim($("note").value), web: $("web").value }));
+    return false;
+  };
+})();
+</script>
+</body>
+</html>

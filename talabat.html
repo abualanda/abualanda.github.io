@@ -304,6 +304,14 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   // هاتف الزبون مكتوب، والضغط عليه يتصل
   function tel(o) { var a = el("a", "tel", o.phone); a.href = "tel:" + o.phone; return a; }
   function stop(p, label, val, cls) { var x = el("p", cls || ""); x.appendChild(el("small", "", label)); x.appendChild(document.createTextNode(val)); p.appendChild(x); }
+  // رسالة الكابتن الجاهزة: تفتح محادثة الزبون، ويبقى على الكابتن الإرسال فقط
+  function hello(o) {
+    var L = lines(o), f = o.from.split(" + "), w = o.what.split("\n"), nm = String(o.name || "").replace(/\s+/g, " ").replace(/^ | $/g, ""), m, i, p = fee(o);
+    m = "مرحبا" + (nm ? " " + nm : "") + "، معك الكابتن من توصيل أبو علندا 🛵\nاستلمت طلبك:\n";
+    if (L) for (i = 0; i < f.length; i++) m += "• من " + f[i] + ": " + w[i] + "\n";
+    else m += "• من: " + o.from + "\n• المطلوب: " + o.what.replace(/\n+/g, "، ") + "\n";
+    return m + "• التوصيل: " + (p === 1 ? "دينار" : p === 1.5 ? "دينار ونص" : p === 2 ? "دينارين" : p + " دينار") + "\n\nأنا رايح أجيبه هلأ إن شاء الله. ممكن تبعتلي اللوكيشن؟ 📍";
+  }
   // تفاصيل الطلب كاملة: للطلب الجديد وللطلب المفتوح من السجل
   function details(c, o) {
     var L = lines(o), j, r = el("div", "route"), f;
@@ -314,7 +322,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     var d = el("div", "det"); d.appendChild(el("span", "", "أجرة التوصيل")); d.appendChild(el("b", "", fee(o) + " دينار")); c.appendChild(d);
     var a = el("div", "acts");
     link(a, "اتصل", "tel:" + o.phone, "tel", " pri");
-    link(a, "واتساب", "https://wa.me/962" + o.phone.slice(1) + "?text=" + encodeURIComponent("تم استلام طلبك" + (o.n ? " رقم " + o.n : "") + ":\n" + o.what), "wa");
+    link(a, "واتساب", "https://wa.me/962" + o.phone.slice(1) + "?text=" + encodeURIComponent(hello(o)), "wa");
     if (o.map) link(a, "الخريطة", "https://maps.google.com/?q=" + o.map, "map");
     c.appendChild(a);
     var z = el("div", "sub2"); // خيارات ثانوية: الطلب محسوب دون الضغط على شيء
