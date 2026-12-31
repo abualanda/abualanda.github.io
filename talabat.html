@@ -54,7 +54,9 @@ h2 { font-size: 19px; line-height: 1.4; margin-bottom: 8px; }
 .btn, .big { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; font-family: inherit; font-size: 17px; font-weight: 700; text-decoration: none; border: 2px solid #1d2b45; border-radius: 13px; padding: 6px; background: #fff; color: #1d2b45; }
 .acts { display: flex; margin: 12px -4px 0; }
 .acts > * { flex: 1; margin: 0 4px; }
-.acts svg { margin-left: 6px; flex: none; }
+.acts svg, .big svg { margin-left: 6px; flex: none; }
+.shr { margin: 8px 0 0; padding: 8px 4px; background: #f3f5f9; border-radius: 13px; }
+.shr .btn { white-space: nowrap; font-size: 16px; padding: 6px 2px; }
 .pri { background: #ffc629; }
 .sub2 { border-top: 1px solid #dfe5ed; margin-top: 12px; padding-top: 4px; display: flex; }
 .sub2 button { flex: 1; min-height: 46px; border: 0; background: none; font-size: 16px; font-weight: 700; }
@@ -296,7 +298,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   }
 
   /* ---------- الطلبات ---------- */
-  var IC = { tel: "M6 3h3l2 5-2.500 2a12 12 0 0 0 5.500 5.500l2-2.500 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z", wa: "M4 20l1.300-4A8 8 0 1 1 8 18.700zM9 9.500c0 3 2.500 5.500 5.500 5.500", map: "M12 21c4-5 6-8 6-11a6 6 0 0 0-12 0c0 3 2 6 6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", down: "M6 9l6 6 6-6" };
+  var IC = { tel: "M6 3h3l2 5-2.500 2a12 12 0 0 0 5.500 5.500l2-2.500 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z", wa: "M4 20l1.300-4A8 8 0 1 1 8 18.700zM9 9.500c0 3 2.500 5.500 5.500 5.500", map: "M12 21c4-5 6-8 6-11a6 6 0 0 0-12 0c0 3 2 6 6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", down: "M6 9l6 6 6-6", share: "M12 15V4M8 7.500L12 3.500l4 4M5 12v7a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 19v-7", copy: "M9 9h11v11H9zM5 15H4V4h11v1" };
   function ico(e, d, z) { var w = document.createElement("span"); w.innerHTML = '<svg width="' + (z || 20) + '" height="' + (z || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + IC[d] + '"/></svg>'; return e.appendChild(w.firstChild); }
   function link(p, label, href, icon, cls) { var a = el("a", "btn" + (cls || "")); ico(a, icon); a.appendChild(document.createTextNode(label)); a.href = href; p.appendChild(a); }
   // طلب من أكثر من محل: سطر لكل محل مع تفاصيله
@@ -304,13 +306,37 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   // هاتف الزبون مكتوب، والضغط عليه يتصل
   function tel(o) { var a = el("a", "tel", o.phone); a.href = "tel:" + o.phone; return a; }
   function stop(p, label, val, cls) { var x = el("p", cls || ""); x.appendChild(el("small", "", label)); x.appendChild(document.createTextNode(val)); p.appendChild(x); }
+  function jd(p) { return p === 1 ? "دينار" : p === 1.5 ? "دينار ونص" : p === 2 ? "دينارين" : p + " دينار"; }
+  // مشاركة الطلب مع كابتن خارجي (للأدمن فقط): واتساب أو نسخ أو أي تطبيق على الجهاز
+  var shareId = "";
+  function full(o) {
+    var L = lines(o), f = o.from.split(" + "), w = o.what.split("\n"), i, m = "طلب توصيل" + (o.n ? " رقم " + o.n : "") + " 🛵\nتوصيل أبو علندا\n\n";
+    if (L) for (i = 0; i < f.length; i++) m += "• من " + f[i] + ": " + w[i] + "\n";
+    else m += "• من: " + o.from + "\n• المطلوب: " + o.what.replace(/\n+/g, "، ") + "\n";
+    m += "• إلى: " + (o.addr || "حسب الموقع على الخريطة") + "\n" + (o.map ? "• الموقع: https://maps.google.com/?q=" + o.map + "\n" : "");
+    return m + "\n• الزبون: " + (o.name || "بلا اسم") + "\n• الهاتف: " + o.phone + "\n• الحساب: ثمن الأغراض + " + jd(fee(o)) + " توصيل";
+  }
+  function copy(s, done) {
+    function old() { var t = el("textarea"), ok = false; t.value = s; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;right:0;opacity:0"; document.body.appendChild(t); t.select(); try { t.setSelectionRange(0, s.length); ok = document.execCommand("copy"); } catch (e) {} document.body.removeChild(t); done(ok); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function () { done(true); }, old); else old();
+  }
+  function shareBox(c, o) {
+    var on = shareId === o.id, b = btn("big", null, function () { shareId = on ? "" : o.id; drawOrders(); drawDash(); }), a, k;
+    ico(b, "share"); b.appendChild(document.createTextNode("مشاركة تفاصيل الطلب")); b.setAttribute("aria-expanded", on ? "true" : "false"); b.style.marginTop = "8px"; c.appendChild(b);
+    if (!on) return;
+    a = el("div", "acts shr"); link(a, "واتساب", "https://wa.me/?text=" + encodeURIComponent(full(o)), "wa");
+    k = btn("btn", null, function () { copy(full(o), function (ok) { k.lastChild.nodeValue = ok ? "تم النسخ" : "لم يُنسخ"; setTimeout(function () { k.lastChild.nodeValue = "نسخ"; }, 2500); }); });
+    ico(k, "copy"); k.appendChild(document.createTextNode("نسخ")); a.appendChild(k);
+    if (navigator.share) { var m = btn("btn", null, function () { var p = navigator.share({ text: full(o) }); if (p && p["catch"]) p["catch"](function () {}); }); ico(m, "share"); m.appendChild(document.createTextNode("المزيد")); a.appendChild(m); }
+    c.appendChild(a);
+  }
   // رسالة الكابتن الجاهزة: تفتح محادثة الزبون، ويبقى على الكابتن الإرسال فقط
   function hello(o) {
     var L = lines(o), f = o.from.split(" + "), w = o.what.split("\n"), nm = String(o.name || "").replace(/\s+/g, " ").replace(/^ | $/g, ""), m, i, p = fee(o);
     m = "مرحبا" + (nm ? " " + nm : "") + "، معك الكابتن من توصيل أبو علندا 🛵\nاستلمت طلبك:\n";
     if (L) for (i = 0; i < f.length; i++) m += "• من " + f[i] + ": " + w[i] + "\n";
     else m += "• من: " + o.from + "\n• المطلوب: " + o.what.replace(/\n+/g, "، ") + "\n";
-    return m + "• التوصيل: " + (p === 1 ? "دينار" : p === 1.5 ? "دينار ونص" : p === 2 ? "دينارين" : p + " دينار") + "\n\nأنا رايح أجيبه هلأ إن شاء الله. ممكن تبعتلي اللوكيشن؟ 📍";
+    return m + "• التوصيل: " + jd(p) + "\n\nأنا رايح أجيبه هلأ إن شاء الله. ممكن تبعتلي اللوكيشن؟ 📍";
   }
   // تفاصيل الطلب كاملة: للطلب الجديد وللطلب المفتوح من السجل
   function details(c, o) {
@@ -325,6 +351,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     link(a, "واتساب", "https://wa.me/962" + o.phone.slice(1) + "?text=" + encodeURIComponent(hello(o)), "wa");
     if (o.map) link(a, "الخريطة", "https://maps.google.com/?q=" + o.map, "map");
     c.appendChild(a);
+    if (ad) shareBox(c, o);
     var z = el("div", "sub2"); // خيارات ثانوية: الطلب محسوب دون الضغط على شيء
     if (o.s === NEW) { z.appendChild(btn("ok", "تم التوصيل", function () { setState(o, OK); })); z.appendChild(btn("no", "إلغاء الطلب", function () { setState(o, NO); })); }
     else z.appendChild(btn("", "إرجاعه إلى طلب جديد", function () { setState(o, NEW); }));
