@@ -203,6 +203,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     </div>
     <div id="dash" class="hide">
       <div id="shift" class="card hide"></div>
+      <div id="guest" class="card hide"></div>
       <div class="per" id="seg"></div>
       <div id="stat">
         <div class="card"><h2>طلبات كل يوم</h2><div class="strip" id="days"></div></div>
@@ -232,7 +233,10 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   var per = { a: 0, n: 1 }; // الفترة: a كم يوم لورا بتخلص، n كم يوم طولها
   // الأدمن: رمز جلسة من السيرفر بعد كلمة السر. بدونه لا يرسل السيرفر إلا طلبات اليوم وأمس، ولا يرسل الزيارات
   var ad = ""; try { ad = sessionStorage.getItem("aa_ad") || ""; } catch (e) {}
-  try { key = location.hash.slice(1) || localStorage.getItem("aa_key") || ""; } catch (e) { key = location.hash.slice(1); }
+  try { key = location.hash.slice(1) || localStorage.getItem("aa_key") || localStorage.getItem("aa_guest") || ""; } catch (e) { key = location.hash.slice(1); }
+  // رابط مؤقت لكابتن احتياطي: يُحفظ منفصلاً حتى لا يحل محل الرمز الدائم على الجهاز نفسه
+  function isGuest() { return /^g[a-f0-9]{24}$/.test(key); }
+  if (isGuest()) ad = "";
 
   /* الوقت: الأردن ثابت على UTC+3 */
   function now() { return new Date().getTime() + skew; }
@@ -266,12 +270,14 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     api({ a: "list" }, function (r) {
       if (done) done();
       if (v !== ver) return; // في تعديل أحدث من هالرد
+      if (r && r.error === "ended") { try { localStorage.removeItem("aa_guest"); } catch (e) {} orders = []; raw = ""; $("list").innerHTML = $("log").innerHTML = ""; if (location.hash) location.hash = ""; login("انتهت صلاحية هذا الرابط."); return; }
       if (r && r.error === "key") { try { localStorage.removeItem("aa_key"); } catch (e) {} login("الرمز غير صحيح. اطلب الرابط من جديد."); return; }
       if (!r || !r.ok) { $("sub").className = "live off"; err("لا يوجد اتصال. قد تكون الأرقام المعروضة قديمة."); return; }
-      try { localStorage.setItem("aa_key", key); } catch (e) {}
+      try { localStorage.setItem(isGuest() ? "aa_guest" : "aa_key", key); } catch (e) {}
       err(""); startBell(); skew = r.now - new Date().getTime();
       if (ad && !r.adm) { setAdmin(""); err("انتهت جلسة الأدمن. ادخل من جديد."); }
       text($("sub"), "محدّثة " + clock(now())); $("sub").className = "live";
+      if (ad && !gBusy) { gl = r.gl || null; drawGuest(); }
       if (r.shift && !shBusy) { shift = r.shift; if (!shEdit) drawShift(); }
       var s = JSON.stringify(r.orders) + Math.floor(r.now / 6e4);
       if (s === raw) return;
@@ -580,6 +586,23 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   function draw() { alertNew(); drawOrders(); drawDash(); }
   function go(p) { if (!p && window.matchMedia && matchMedia("(min-width: 960px)").matches) p = 1; page = p; // على الكمبيوتر: الطلبات ظاهرة دائماً بجانب اللوحة
     show("orders", p === 0); show("dash", p === 1); show("vis", p === 2); skin(); for (var i = 0; i < 3; i++) $("n" + i).className = (i === p ? "on" : "") + (i === 2 && !ad ? " hide" : ""); window.scrollTo(0, 0); if (p === 2) { drawVis(); loadVis(); } }
+  /* رابط الكابتن الاحتياطي: للأدمن فقط. يعمل حتى 4 فجراً، ولا يُظهر إلا طلبات الشفت */
+  var gl = null, gBusy = false;
+  function guestApi(d) {
+    if (gBusy) return; gBusy = true; err(""); drawGuest();
+    api({ a: "guest", d: d }, function (r) { gBusy = false; if (r && r.ok) gl = r.g; else err(r && r.error === "admin" ? "انتهت جلسة الأدمن. ادخل من جديد." : "لم يتم. تأكد من الإنترنت وحاول مرة أخرى."); drawGuest(); });
+  }
+  function drawGuest() {
+    var c = $("guest"), a, k, u, m; show("guest", !!ad); if (!ad) return; c.innerHTML = "";
+    c.appendChild(el("h2", "", "كابتن احتياطي"));
+    if (!gl) { c.appendChild(el("p", "mut", "رابط مؤقت يرى فيه طلبات اليوم فقط، ويتوقف وحده الساعة 4 فجراً.")); a = el("div", "acts"); a.appendChild(btn("big pri", gBusy ? "جارٍ الإنشاء..." : "إنشاء رابط لليوم", function () { guestApi("make"); })); c.appendChild(a); return; }
+    u = location.href.split(/[?#]/)[0] + "#" + gl.k;
+    m = "مرحبا كابتن، هاي طلبات اليوم من توصيل أبو علندا:\n" + u + "\n\nبعد ما توصّل أي طلب، اكبس «تم التوصيل».\nالرابط إلك إنت بس، وبيوقف لحاله الساعة 4 الفجر.";
+    c.appendChild(el("p", "mut", "الرابط يعمل حتى الساعة 4 فجراً. أرسله للكابتن:"));
+    a = el("div", "acts shr"); link(a, "واتساب", "https://wa.me/?text=" + encodeURIComponent(m), "wa");
+    k = btn("btn", null, function () { copy(m, function (ok) { k.lastChild.nodeValue = ok ? "تم النسخ" : "لم يُنسخ"; setTimeout(function () { k.lastChild.nodeValue = "نسخ"; }, 2500); }); }); ico(k, "copy"); k.appendChild(document.createTextNode("نسخ")); a.appendChild(k); c.appendChild(a);
+    a = el("div", "sub2"); a.appendChild(btn("no", gBusy ? "جارٍ الإيقاف..." : "إيقاف الرابط الآن", function () { guestApi("off"); })); c.appendChild(a);
+  }
   /* الشفت: للأدمن فقط. الإيقاف يغلق صفحة الزبون برسالة، والساعة يكتبها الأدمن */
   var shift = null, shEdit = false, shBusy = false, shH = "";
   function preview(p, h) {
@@ -619,10 +642,10 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   function setAdmin(t) {
     ad = t; vis = null; per = { a: 0, n: 1 }; all = false; raw = "";
     try { if (t) sessionStorage.setItem("aa_ad", t); else sessionStorage.removeItem("aa_ad"); } catch (e) {}
-    shEdit = false; skin(); go(t ? 1 : 0); drawDash(); drawShift();
+    shEdit = false; skin(); go(t ? 1 : 0); drawDash(); drawShift(); drawGuest();
   }
   function skin() {
-    text($("n1"), ad ? "الداشبورد" : "سجل الطلبات"); show("n2", !!ad); show("adm", true); show("ref", true); show("nav", true); drawOrders();
+    text($("n1"), ad ? "الداشبورد" : "سجل الطلبات"); show("n2", !!ad); show("adm", !isGuest()); show("ref", true); show("nav", true); drawOrders();
     text($("admt"), ad ? "خروج" : "أدمن"); $("lock").setAttribute("d", ad ? "M8 11V8a4 4 0 0 1 7.700-1.500" : "M8 11V8a4 4 0 0 1 8 0v3");
   }
   // تحديث يدوي، فوق التحديث التلقائي كل 30 ثانية
