@@ -64,7 +64,7 @@
       if (n > s.st) { s.st = n; dirty = true; if (n >= 4) send(); else later(); }
     }
     var ERR = { "e-from": "نقص: اسم المحل", "e-what": "نقص: تفاصيل الطلب", "e-addr": "نقص: العنوان", "e-name": "نقص: الاسم", "e-phone": "نقص: رقم هاتف صحيح" };
-    var IDS = { find: "زر البحث", more: "إضافة طلب آخر", back: "رجوع", "w-write": "اكتب مكانك", "w-map": "اختره على الخريطة", "m-cur": "موقعي الحالي", "m-oth": "موقع آخر", again: "افتح واتساب", "new": "طلب جديد", phonechg: "تغيير الهاتف", cancel: "إلغاء طلب إضافي" };
+    var IDS = { find: "زر البحث", more: "إضافة طلب آخر", back: "رجوع", "w-write": "اكتب مكانك", "w-map": "اختره على الخريطة", "m-cur": "موقعي الحالي", "m-oth": "موقع آخر", again: "افتح واتساب", "new": "طلب جديد", book: "احجز طلبك", unbook: "إلغاء الحجز", phonechg: "تغيير الهاتف", cancel: "إلغاء طلب إضافي" };
     var FLD = { from: "كتابة اسم المحل", what: "كتابة الطلب", addr: "كتابة العنوان", name: "كتابة الاسم", phone: "كتابة الهاتف" };
     function txt(e) { return (e.textContent || "").replace(/\s+/g, " ").replace(/^ | $/g, "").slice(0, 40); }
     document.addEventListener("click", function (ev) {

@@ -178,6 +178,11 @@ a.send { color: #fff; }
 #night h2 { font-size: 32px; line-height: 1.45; margin: 26px 0 14px; color: #fff; }
 #night p { white-space: pre-line; word-wrap: break-word; font-size: 21px; line-height: 1.7; margin: 0; color: #dbe2ee; }
 #night b { display: block; color: #ffc629; font-size: 34px; line-height: 1.5; word-wrap: break-word; }
+#nbook { margin-top: 34px; }
+#nbook .big { width: 100%; min-height: 62px; font-size: 23px; background: #ffc629; border-color: #ffc629; color: #1d2b45; }
+#night.day #nbook .big { border-color: #1d2b45; }
+#nbook p { font-size: 18px; margin-top: 12px; }
+#bookn { margin: 0 0 11px; }
 #night small { display: block; margin-top: 44px; font-size: 18px; color: #aebbd0; }
 /* النهار: سماء فاتحة ونص كحلي */
 #night.day { background: #d3e9f8; background: linear-gradient(#bfe0f6, #f3f9fd 75%); }
@@ -198,8 +203,9 @@ a.send { color: #fff; }
 <div class="wrap">
   <noscript><div class="card">تحتاج الصفحة إلى متصفح أحدث. اتصل بنا على <a href="tel:0790802764">0790802764</a></div></noscript>
 
-  <div id="night" class="hide" role="status"><div><span id="nmoon"><svg width="150" height="130" viewBox="0 0 150 130" aria-hidden="true"><path d="M92 14a48 48 0 1 0 30 78A54 54 0 0 1 92 14z" fill="#ffc629"/><g fill="#fff"><path d="M118 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle cx="136" cy="62" r="3"/><circle cx="16" cy="30" r="3"/><circle cx="106" cy="58" r="2.500"/><path d="M20 92l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g></svg></span><span id="nsun" class="hide"><svg width="150" height="130" viewBox="0 0 150 130" aria-hidden="true"><circle cx="75" cy="65" r="27" fill="#ffc629" stroke="#f5b400" stroke-width="3"/><path d="M75 8v16M75 106v16M18 65h16M116 65h16M35 25l11 11M104 94l11 11M35 105l11-11M104 36l11-11" stroke="#f5b400" stroke-width="7" stroke-linecap="round"/></svg></span><h2><span id="greet">أهلاً وسهلاً</span><br>يا أهالي أبو علندا</h2><p id="nightp"></p><small>توصيل أبو علندا</small></div></div>
+  <div id="night" class="hide" role="status"><div><span id="nmoon"><svg width="150" height="130" viewBox="0 0 150 130" aria-hidden="true"><path d="M92 14a48 48 0 1 0 30 78A54 54 0 0 1 92 14z" fill="#ffc629"/><g fill="#fff"><path d="M118 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle cx="136" cy="62" r="3"/><circle cx="16" cy="30" r="3"/><circle cx="106" cy="58" r="2.500"/><path d="M20 92l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g></svg></span><span id="nsun" class="hide"><svg width="150" height="130" viewBox="0 0 150 130" aria-hidden="true"><circle cx="75" cy="65" r="27" fill="#ffc629" stroke="#f5b400" stroke-width="3"/><path d="M75 8v16M75 106v16M18 65h16M116 65h16M35 25l11 11M104 94l11 11M35 105l11-11M104 36l11-11" stroke="#f5b400" stroke-width="7" stroke-linecap="round"/></svg></span><h2><span id="greet">أهلاً وسهلاً</span><br>يا أهالي أبو علندا</h2><p id="nightp"></p><div id="nbook" class="hide"><button type="button" id="book" class="big">احجز طلبك من الآن</button><p>سيتواصل معك الكابتن لتأكيد طلبك فور بدء الشفت</p></div><small>توصيل أبو علندا</small></div></div>
   <form id="order" class="hide" novalidate>
+    <div id="bookn" class="msg warn hide" role="status"></div>
     <a id="call1" class="big"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.500 2a12 12 0 0 0 5.500 5.500l2-2.500 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>لا ترغب في الكتابة؟ اتصل بنا الآن</a>
     <div id="s1">
     <div id="bag"></div>
@@ -272,7 +278,8 @@ a.send { color: #fff; }
     <div id="doneb"><p id="donep">اضغط زر الإرسال داخل واتساب، وانتظر رد المندوب.</p>
     <a id="again" class="big send">افتح واتساب مرة أخرى</a>
     <a id="call2" class="big gap"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.500 2a12 12 0 0 0 5.500 5.500l2-2.500 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>اتصل بنا</a>
-    <button type="button" id="new" class="big gap">طلب جديد</button></div>
+    <button type="button" id="new" class="big gap">طلب جديد</button>
+    <button type="button" id="unbook" class="link gap hide">إلغاء الحجز</button></div>
   </div>
 </div>
 
@@ -342,6 +349,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   var cfg = typeof CONFIG === "object" ? CONFIG : {}, m = /[?&]d=(\d+)/.exec(location.search);
   var driver = jo(cfg.driver) || jo(m && m[1]) || jo("0790802764");
   var mem = load(), step = 1, waUrl = "", items = [], one = null, open = true, cat = -1, MAX = 4;
+  var book = false, bookH = "", heldId = ""; // الشفت مسكّر والزبون يحجز طلبه. heldId: المعرّف نفسه عند إعادة المحاولة، فلا يتكرر الحجز
   show("order", true);
   $("call1").href = $("call2").href = "tel:+" + driver;
 
@@ -360,7 +368,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   function goLabel(f, w) {
     var need = "";
     if (step === 1 && !editing && open && !(items.length && !f && !w)) need = !f ? "اختر المحل أولاً" : !full(w) ? "اكتب طلبك" : "";
-    text($("gol"), need || (step === 3 ? "تأكيد الطلب" : editing ? "حفظ التعديل" : "متابعة"));
+    text($("gol"), need || (step === 3 ? (book ? "احجز الطلب" : "تأكيد الطلب") : editing ? "حفظ التعديل" : "متابعة"));
     $("go").className = "big send" + (need ? " todo" : "");
   }
   function check() {
@@ -383,7 +391,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   var no = 0, asking = false, waiting = null;
   try { no = Number(localStorage.getItem("aa_no")) || 0; } catch (e) {}
   function askNumber() {
-    if (no || asking || !cfg.sheet) return;
+    if (book || no || asking || !cfg.sheet) return; // الحجز يأخذ رقمه عند بدء الشفت
     asking = true;
     var x = new XMLHttpRequest(), fin = false;
     function end() {
@@ -914,7 +922,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
 
     show("order", false); show("done", true); document.body.className = ""; window.scrollTo(0, 0);
     calm(); text($("donet"), "جارٍ إرسال طلبك..."); show("doneb", false); show("doneno", false); show("state", false);
-    var ready1 = no; no = 0; try { localStorage.removeItem("aa_no"); } catch (e) {}
+    var ready1 = book ? 0 : no; no = 0; try { localStorage.removeItem("aa_no"); } catch (e) {}
     finish(ready1, d.all, d.names, d.addr, d.phone, d.name); // لا ننتظر الرقم: الجدول يعطيه مع التأكيد
     return false;
   };
@@ -946,13 +954,19 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
 
     waUrl = "https://wa.me/" + driver + "?text=" + encodeURIComponent(msg); }
     wa(no);
-    var id = new Date().getTime().toString(36) + Math.random().toString(36).slice(2, 10);
-    put("aa_draft", null); sent = { id: id, n: no, url: waUrl, t: new Date().getTime() }; put("aa_sent", sent);
+    var hb = book, id = new Date().getTime().toString(36) + Math.random().toString(36).slice(2, 10);
+    if (hb) id = heldId = heldId || "hold" + id;
+    put("aa_draft", null); sent = { id: id, n: no, url: waUrl, t: new Date().getTime() }; if (!hb) put("aa_sent", sent);
     // كل صنف مع محله ونوعه، لصفحة «الأصناف» في الجدول
     var list = [], parts2, z;
     for (k = 0; k < all.length; k++) { parts2 = split(all[k].w); for (z = 0; z < parts2.length; z++) list.push({ s: all[k].n, c: all[k].c >= 0 ? SHOPS[all[k].c][0] : "", i: parts2[z] }); }
-    record({ name: name, items: list, a: "new", n: no, id: id, what: what, from: short(names), addr: addr || (spot ? "حدّده الزبون على الخريطة" : ""), map: spot ? spot.join(",") : "", phone: local(phone) }, function (r) {
-      if (r && r.error === "closed") { sent = null; put("aa_sent", null); check(); show("done", false); stale = true; night(true, r.h, r.m); return; } // انتهى الشفت قبل الضغط: الطلب لم يُسجل، ويبقى محفوظاً على الهاتف
+    record({ hold: hb ? 1 : 0, name: name, items: list, a: "new", n: no, id: id, what: what, from: short(names), addr: addr || (spot ? "حدّده الزبون على الخريطة" : ""), map: spot ? spot.join(",") : "", phone: local(phone) }, function (r) {
+      if (hb) {
+        if (r && r.ok && r.held) { heldId = ""; sent.b = 1; sent.h = bookH; put("aa_sent", sent); showSent(false); calm(); return; }
+        if ((!r || !r.ok) && !(r && r.error === "closed")) { sent = null; show("done", false); show("order", true); check(); go(3, true); show("offline", true); return; } // لم يُسجل الحجز: الطلب باقٍ أمامه ليحاول من جديد
+        heldId = ""; booking(false); // بدأ الشفت قبل الضغط: صار طلباً عادياً. أو أوقف الأدمن الحجز: تظهر شاشة الإغلاق
+      }
+      if (r && r.error === "closed") { sent = null; put("aa_sent", null); check(); show("done", false); stale = true; night(true, r.h, r.m, r.b); return; } // انتهى الشفت قبل الضغط: الطلب لم يُسجل، ويبقى محفوظاً على الهاتف
       if (r && r.n) { sent.n = r.n; wa(r.n); sent.url = waUrl; }
       if (r && r.p > 0) { sent.p = 1; put("aa_sent", sent); showSent(false); calm(); return; } // وصل التنبيه إلى المندوب: انتهى دور الزبون
       put("aa_sent", sent); showSent(false); calm(); if (r) setTimeout(track, 3500);
@@ -966,16 +980,43 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   function showSent(back) {
     show("order", false); show("done", true); show("doneb", true); show("state", false);
     $("again").href = sent.url;
+    show("unbook", !!sent.b); text($("unbook"), "إلغاء الحجز"); sure = false; $("unbook").disabled = false; show("call2", !sent.b);
+    if (sent.b) { show("doneno", false); show("again", false); show("tick", true); text($("donet"), "تم حجز طلبك"); text($("donep"), "سيتواصل معك الكابتن لتأكيد الطلب فور بدء الشفت" + (sent.h ? "، الساعة " + sent.h + " إن شاء الله." : " إن شاء الله.")); return; }
     show("doneno", !!sent.n); text($("doneno"), "طلب رقم " + sent.n);
     show("again", !sent.p); show("tick", !!sent.p);
     if (sent.p) { text($("donet"), "وصلنا طلبك"); text($("donep"), "سيتواصل معك المندوب قريباً. لا يلزمك أي خطوة أخرى."); return; }
     text($("donet"), back ? "هل ضغطت زر الإرسال في واتساب؟" : "بقيت خطوة واحدة");
     text($("donep"), back ? "إن لم تضغطه بعد، فافتح واتساب واضغط الإرسال." : "اضغط زر الإرسال داخل واتساب، وانتظر رد المندوب.");
   }
+  // إلغاء الحجز: ضغطتان، وقبل بدء الشفت فقط
+  var sure = false;
+  $("unbook").onclick = function () {
+    var b = $("unbook"), mine = sent; if (!mine || !mine.b) return;
+    if (!sure) { sure = true; text(b, "اضغط مرة ثانية لإلغاء الحجز"); return; }
+    b.disabled = true; text(b, "جارٍ الإلغاء...");
+    ask({ a: "new", held: "cancel", id: mine.id }, function (r) {
+      if (sent !== mine) return;
+      if (r && r.ok) { put("aa_sent", null); location.reload(); return; }
+      b.disabled = false; sure = false; text(b, "لم يُلغَ. حاول مرة أخرى"); if (r && r.error === "late") track();
+    });
+  };
+  function ask(o, cb) {
+    var x = new XMLHttpRequest(); x.open("POST", cfg.sheet); x.timeout = 20000; x.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
+    x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) {} cb(r); }; x.onerror = x.ontimeout = function () { cb(null); };
+    x.send(JSON.stringify(o));
+  }
   var confirmed = false; // وصل الطلب إلى الجدول
   function track() {
     if (!sent || !cfg.sheet || document.hidden) return;
     var x = new XMLHttpRequest(), mine = sent;
+    if (mine.b) { // محجوز: ننتظر بدء الشفت، ثم يصير طلباً عادياً له رقم
+      ask({ a: "new", held: "status", id: mine.id }, function (r) {
+        if (!r || !r.ok || sent !== mine || r.held === 1) return;
+        if (!r.held) { put("aa_sent", null); location.reload(); return; }
+        mine.b = 0; mine.p = 1; mine.n = r.n; mine.t = new Date().getTime(); put("aa_sent", mine); showSent(false); track();
+      });
+      return;
+    }
     x.open("POST", cfg.sheet); x.timeout = 15000;
     x.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
     x.onload = function () {
@@ -998,14 +1039,23 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
   /* الشفت: صاحب المشروع يوقف الطلبات من اللوحة ويكتب ساعة العودة */
   var stale = false; // أُغلق أثناء الإرسال: عند العودة نفتح الصفحة من جديد وطلبه محفوظ
   // التحية حسب الوقت في الأردن، والرسالة تحتها يكتبها الأدمن (m)، أو تُصاغ من الساعة (h)
-  function night(off, h, m) {
+  function night(off, h, m, b) { // b: الأدمن يسمح بالحجز والشفت مسكّر
     var hr = new Date(new Date().getTime() + 3 * 36e5).getUTCHours(), dark = hr < 6 || hr >= 21;
     text($("greet"), dark ? "تصبحون على خير" : hr < 12 ? "صباح الخير" : "مساء الخير"); show("nmoon", dark || hr >= 18); show("nsun", !dark && hr < 18); $("night").className = $("night").className.replace(/\s*\bday\b/g, "") + (!dark && hr < 18 ? " day" : "");
+    show("nbook", !!(off && b));
+    if (book) { if (off && b) { bookH = h || ""; bookNote(); return; } booking(false); } // يحجز الآن: لا نغطي النموذج، وإن بدأ الشفت صار طلباً عادياً
+    bookH = h || "";
     if (!off && stale) { put("aa_off", null); location.reload(); return; }
-    var p = $("nightp"); put("aa_off", off ? { h: h || "", m: m || "", t: new Date().getTime() } : null);
+    var p = $("nightp"); put("aa_off", off ? { h: h || "", m: m || "", b: b ? 1 : 0, t: new Date().getTime() } : null);
     if (off && m) text(p, m); else if (off) { p.innerHTML = ""; p.appendChild(document.createTextNode(h ? "سنبدأ استقبال الطلبات إن شاء الله الساعة" : "سنعود لاستقبال الطلبات قريباً إن شاء الله")); if (h) { var e = document.createElement("b"); text(e, h); p.appendChild(e); } }
     show("night", off); document.documentElement.style.overflow = off ? "hidden" : "";
   }
+  function bookNote() { text($("bookn"), "نحن مغلقون الآن، ويمكنك حجز طلبك. سيتواصل معك الكابتن لتأكيده فور بدء الشفت" + (bookH ? "، الساعة " + bookH + " إن شاء الله." : " إن شاء الله.")); }
+  function booking(on) { book = on; show("bookn", on); show("call1", !on); if (on) bookNote(); check(); }
+  $("book").onclick = function () {
+    show("night", false); document.documentElement.style.overflow = ""; var back = stale; stale = false; booking(true);
+    if (back) { show("order", true); go(3, true); } else window.scrollTo(0, 0); // كان في الملخص حين انتهى الشفت
+  };
   // إيقاف مؤقت مكتوب في config.js: closed: { until: "2026-12-31T10:00:00+03:00", h: "10 صباحاً" }. يفتح وحده عند الموعد
   function planned() { var c = cfg.closed, u = c && Date.parse(c.until); return u && new Date().getTime() < u ? c : null; }
   setInterval(function () { if (cfg.closed && !planned() && !sent && $("night").className.indexOf("hide") < 0) askShift(); }, 20000);
@@ -1015,18 +1065,18 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     if (!cfg.sheet) return;
     var x = new XMLHttpRequest();
     x.open("POST", cfg.sheet); x.timeout = 12000; x.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
-    x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) {} if (sent) return; night(!!(r && r.ok && r.off), r && r.h, r && r.m); };
+    x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) {} if (sent) return; night(!!(r && r.ok && r.off), r && r.h, r && r.m, r && r.b); };
     x.onerror = x.ontimeout = function () { if (!sent) night(false); }; // تعذّر السؤال: لا نمنع الزبون
     x.send('{"a":"open"}');
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) askShift(); });
   // الصفحة مفتوحة والشفت مسكّر: نسأل كل دقيقة، فتفتح وحدها عند الموعد
-  setInterval(function () { if (!document.hidden && !sent && $("night").className.indexOf("hide") < 0) askShift(); }, 60000);
+  setInterval(function () { if (!document.hidden && !sent && (book || $("night").className.indexOf("hide") < 0)) askShift(); }, 60000);
 
   sent = get("aa_sent");
-  if (sent && sent.url && new Date().getTime() - sent.t < 2 * 36e5) { showSent(true); track(); }
+  if (sent && sent.url && new Date().getTime() - sent.t < (sent.b ? 48 : 2) * 36e5) { showSent(true); track(); }
   else {
-    sent = null; var was = get("aa_off"); if (was && new Date().getTime() - was.t < 12 * 36e5) night(true, was.h, was.m); askShift();
+    sent = null; var was = get("aa_off"); if (was && new Date().getTime() - was.t < 12 * 36e5) night(true, was.h, was.m, was.b); askShift();
     // نموذج لم يُرسل: نستعيده إن أُعيد تحميل الصفحة خلال ساعة
     var dr = get("aa_draft");
     if (dr && (dr.i || dr.o) && new Date().getTime() - dr.t < 36e5) {

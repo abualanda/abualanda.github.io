@@ -137,6 +137,13 @@ h2 { font-size: 19px; line-height: 1.4; margin-bottom: 8px; }
 .seg button { width: 100%; min-height: 46px; border: 0; border-radius: 12px; background: #fff; font-size: 16px; font-weight: 700; padding: 4px 2px; }
 .seg .on { background: #1d2b45; color: #fff; }
 .msg { border-radius: 13px; padding: 10px 12px; margin: 0 0 12px; background: #fde3e0; color: #8a1509; font-weight: 700; }
+.ck { display: flex; align-items: center; font-size: 18px; line-height: 1.4; margin: 12px 0 0; padding: 12px; border: 2px solid #c5cedd; border-radius: 13px; cursor: pointer; }
+.ck small { display: block; font-size: 15px; font-weight: 400; color: #55657c; }
+#shift .ck input { flex: none; width: 28px; height: 28px; min-height: 0; margin: 0 0 0 12px; padding: 0; accent-color: #0f7a45; }
+.ckl { margin: 0 0 8px; }
+.heldc { border-right: 7px solid #ffc629; }
+.held + .pre { margin-top: 10px; }
+.held { background: #fff0c4; color: #5a4100; border-radius: 11px; padding: 8px 12px; margin-top: 10px; font-weight: 700; }
 .toast { background: #dff3e7; color: #0a4d2b; border-radius: 13px; padding: 4px 12px; margin-bottom: 12px; }
 .toast button, .link { min-height: 44px; border: 0; background: none; text-decoration: underline; font-size: 16px; color: inherit; padding: 4px 8px; }
 .link { color: #55657c; }
@@ -366,13 +373,15 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     if (navigator.share) { var m = btn("btn", null, function () { var p = navigator.share({ text: full(o) }); if (p && p["catch"]) p["catch"](function () {}); }); ico(m, "share"); m.appendChild(document.createTextNode("المزيد")); a.appendChild(m); }
     c.appendChild(a);
   }
+  // طلب حُجز والشفت مسكّر: معرّفه يبدأ بـ hold وبعده وقت الحجز
+  function heldAt(o) { var m = /^hold([a-z0-9]{8})/.exec(o.id), t = m ? parseInt(m[1], 36) : 0; return t && o.t - t > 3e5 && o.t - t < 3 * DAY ? t : 0; }
   // رسالة الكابتن الجاهزة: تفتح محادثة الزبون، ويبقى على الكابتن الإرسال فقط
   function hello(o) {
     var L = lines(o), f = o.from.split(" + "), w = o.what.split("\n"), nm = String(o.name || "").replace(/\s+/g, " ").replace(/^ | $/g, ""), m, i, p = fee(o);
-    m = "مرحبا" + (nm ? " " + nm : "") + "، معك الكابتن من توصيل أبو علندا 🛵\nاستلمت طلبك:\n";
+    m = "مرحبا" + (nm ? " " + nm : "") + "، معك الكابتن من توصيل أبو علندا 🛵\n" + (heldAt(o) ? "بدأنا الشفت، وطلبك المحجوز عندي:\n" : "استلمت طلبك:\n");
     if (L) for (i = 0; i < f.length; i++) m += "• من " + f[i] + ": " + w[i] + "\n";
     else m += "• من: " + o.from + "\n• المطلوب: " + o.what.replace(/\n+/g, "، ") + "\n";
-    return m + "• التوصيل: " + jd(p) + "\n\nأنا رايح أجيبه هلأ إن شاء الله. ممكن تبعتلي اللوكيشن؟ 📍";
+    return m + "• التوصيل: " + jd(p) + (heldAt(o) ? "\n\nلسا بدك إياه؟ أكّدلي عشان أروح أجيبه، وابعتلي اللوكيشن لو سمحت 📍" : "\n\nأنا رايح أجيبه هلأ إن شاء الله. ممكن تبعتلي اللوكيشن؟ 📍");
   }
   // تفاصيل الطلب كاملة: للطلب الجديد وللطلب المفتوح من السجل
   function details(c, o) {
@@ -396,7 +405,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   function card(o) {
     var c = el("div", "card"), min = Math.max(0, Math.floor((now() - o.t) / 6e4)), h = el("div", "hd");
     h.appendChild(el("span", "num", o.n ? "طلب " + o.n : "طلب")); h.appendChild(el("span", "ago" + (min >= 30 ? " hot" : ""), (min < 1 ? "وصل الآن" : "منذ " + mins(min)) + "، " + clock(o.t)));
-    c.appendChild(h); details(c, o); return c;
+    c.appendChild(h); if (heldAt(o)) { c.className = "card heldc"; c.appendChild(el("p", "held", "محجوز من " + (dayNo(heldAt(o)) === dayNo(now()) ? "" : "أمس ") + clock(heldAt(o)) + ". تواصل مع الزبون للتأكيد قبل الشراء")); } details(c, o); return c;
   }
   // تنبيه عند وصول طلب جديد واللوحة مفتوحة: صوت واهتزاز وعدد في عنوان الصفحة
   var seen = null, audio = null;
@@ -423,7 +432,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   function drawOrders() {
     var a = [], i, l = $("list");
     for (i = 0; i < orders.length; i++) if (live(orders[i])) a.push(orders[i]);
-    a.sort(function (p, q) { return q.t - p.t; }); // الأحدث أولاً
+    a.sort(function (p, q) { var x = heldAt(p), y = heldAt(q); return x && y ? x - y : x ? -1 : y ? 1 : q.t - p.t; }); // المحجوز أولاً بالدور، ثم الأحدث
     text($("n0"), ad ? "الطلبات" : "طلبات جديدة"); if (a.length) $("n0").appendChild(el("span", "nb", a.length));
     l.innerHTML = "";
     if (!a.length) { i = el("div", "card empty"); if (loaded) { var pic = el("img"); pic.src = "icon-192.png"; pic.alt = ""; i.appendChild(pic); } i.appendChild(document.createTextNode(loaded ? "لا توجد طلبات جديدة الآن" : "جارٍ تحميل الطلبات...")); l.appendChild(i); }
@@ -634,7 +643,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     a = el("div", "sub2"); a.appendChild(btn("no", gBusy ? "جارٍ الإيقاف..." : "إيقاف الرابط الآن", function () { guestApi("off"); })); c.appendChild(a);
   }
   /* الشفت: للأدمن فقط. الإيقاف يغلق صفحة الزبون برسالة، ويفتح الشفت وحده في الساعة التي يحددها الأدمن */
-  var shift = null, shEdit = false, shBusy = false, shT = "", shM = null; // shM: رسالة كتبها الأدمن، و null = الرسالة التلقائية
+  var shift = null, shEdit = false, shBusy = false, shT = "", shB = true, shM = null; // shM: رسالة كتبها الأدمن، و null = الرسالة التلقائية
   // shT: ساعة العودة "HH:MM" بتوقيت الأردن، وفارغة = يفتح يدوياً
   // أقرب موعد قادم لهذه الساعة
   function nextAt(t) { var m = /^(\d\d?):(\d\d)/.exec(t || ""), x; if (!m) return 0; x = dayNo(now()) * DAY - AMMAN + (+m[1] * 60 + +m[2]) * 6e4; return x > now() + 6e4 ? x : x + DAY; }
@@ -649,9 +658,9 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   function saveShift(off) {
     var u = off ? nextAt(shT) : 0;
     if (shBusy) return; shBusy = true; err(""); drawShift();
-    api({ a: "shift", off: off, h: u ? sayAt(u) : "", u: u, m: off && shM !== null ? shM.replace(/^\s+|\s+$/g, "") : "" }, function (r) {
+    api({ a: "shift", off: off, h: u ? sayAt(u) : "", u: u, m: off && shM !== null ? shM.replace(/^\s+|\s+$/g, "") : "", bk: shB }, function (r) {
       shBusy = false;
-      if (r && r.ok) { shift = { off: !!r.off, h: r.h || "", u: r.u || 0, m: r.m || "" }; shEdit = false; } else err(r && r.error === "admin" ? "انتهت جلسة الأدمن. ادخل من جديد." : "لم يُحفظ التغيير. تأكد من الإنترنت وحاول مرة أخرى.");
+      if (r && r.ok) { shift = { off: !!r.off, h: r.h || "", u: r.u || 0, m: r.m || "", b: r.b, w: shift.w }; shEdit = false; } else err(r && r.error === "admin" ? "انتهت جلسة الأدمن. ادخل من جديد." : "لم يُحفظ التغيير. تأكد من الإنترنت وحاول مرة أخرى.");
       drawShift();
     });
   }
@@ -667,16 +676,20 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
       n.type = "time"; n.value = shT; n.setAttribute("aria-label", "ساعة فتح الشفت"); n.oninput = n.onchange = function () { shT = n.value; upd(); }; c.appendChild(n);
       for (i = 0; i < 4; i++) (function (t) { ch.appendChild(btn("", sayAt(nextAt(t)), function () { shT = n.value = t; upd(); })); })(Q[i]);
       c.appendChild(ch); c.appendChild(w); c.appendChild(el("p", "mut", "الرسالة للزبائن (عدّلها كما تريد):")); c.appendChild(M); c.appendChild(B); c.appendChild(el("p", "mut", "هذا ما يراه الزبائن. التحية تتغير وحدها حسب الوقت:")); upd(); c.appendChild(p);
+      var k = el("label", "ck"), kb = el("input"); kb.type = "checkbox"; kb.id = "ckb"; kb.checked = shB; kb.onchange = function () { shB = kb.checked; }; k.appendChild(kb);
+      var kt = el("span", "", "السماح بحجز الطلبات والشفت مغلق"); kt.appendChild(el("small", "", "يحجز الزبون طلبه الآن، وينزل للكابتن فور بدء الشفت")); k.appendChild(kt); c.appendChild(k);
       a = el("div", "acts"); a.appendChild(btn("big stop", shBusy ? "جارٍ الحفظ..." : shift.off ? "حفظ" : "إيقاف الطلبات", function () { saveShift(true); }));
       a.appendChild(btn("big", "رجوع", function () { shEdit = false; drawShift(); }));
     } else {
       c.appendChild(el("h2", "", shift.off ? "الطلبات متوقفة" : "الشفت شغّال")); a = el("div", "acts");
       if (shift.off) {
         if (shift.u) c.appendChild(el("p", "auto", "سيفتح وحده " + dayAt(shift.u) + " الساعة " + sayAt(shift.u)));
+        c.appendChild(el("p", "mut ckl", shift.b ? "الحجز المسبق: مسموح" : "الحجز المسبق: غير مسموح"));
+        if (shift.w) c.appendChild(el("p", "held", "محجوز وينتظر بدء الشفت: " + count(shift.w)));
         p = el("div", "pre"); preview(p, shift.m || line(shift.h)); c.appendChild(p);
         a.appendChild(btn("big pri", shBusy ? "جارٍ الحفظ..." : "بدء الشفت", function () { saveShift(false); }));
-        a.appendChild(btn("big", "تعديل", function () { shM = shift.m || null; shT = shift.u ? hhmm(shift.u) : ""; shEdit = true; drawShift(); }));
-      } else { c.appendChild(el("p", "mut", "الزبائن يستطيعون الطلب الآن.")); a.appendChild(btn("big", "إنهاء الشفت", function () { shT = ""; shM = null; shEdit = true; drawShift(); })); }
+        a.appendChild(btn("big", "تعديل", function () { shM = shift.m || null; shT = shift.u ? hhmm(shift.u) : ""; shB = !!shift.b; shEdit = true; drawShift(); }));
+      } else { c.appendChild(el("p", "mut", "الزبائن يستطيعون الطلب الآن.")); a.appendChild(btn("big", "إنهاء الشفت", function () { shT = ""; shM = null; shB = true; shEdit = true; drawShift(); })); }
     }
     c.appendChild(a); if (shBusy) for (i = 0; i < a.children.length; i++) a.children[i].disabled = true;
   }
