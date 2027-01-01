@@ -179,6 +179,11 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     <input id="code" type="text" autocomplete="off" autocapitalize="off">
     <button type="submit" class="big pri">دخول</button>
   </form>
+  <div id="lost" class="card hide">
+    <h2>تعذّر فتح الطلبات</h2>
+    <p class="what" id="lostt" style="margin:10px 0 14px"></p>
+    <button type="button" class="big pri" id="lostb">إعادة المحاولة</button>
+  </div>
   <form id="alogin" class="card hide">
     <label for="apass" id="at">كلمة سر الأدمن</label>
     <div id="amake" class="hide"><input id="acode" type="text" inputmode="numeric" autocomplete="off" placeholder="رمز التفعيل" aria-label="رمز التفعيل" style="direction:rtl"></div>
@@ -264,16 +269,36 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   }
   function login(m) { key = ""; show("main", false); show("alogin", false); show("adm", false); show("ref", false); show("nav", false); show("login", true); text($("sub"), ""); err(m); }
 
+  // رفض من السيرفر: قد يكون خطأ عابراً، فلا يُمسح الرابط. يُعاد الفحص مرتين، ثم تظهر بطاقة بزر إعادة المحاولة، والفحص مستمر كل نصف دقيقة
+  var no = 0, gone = false, noT = 0;
+  function refused(e) {
+    clearTimeout(noT);
+    // تاب قديم فيه رابط مؤقت انتهى، والجهاز عنده الرابط الدائم: ننتقل إليه مباشرة
+    var k = ""; try { k = localStorage.getItem("aa_key") || ""; } catch (x) {}
+    if (e === "ended" && isGuest() && k && k !== key) { try { localStorage.removeItem("aa_guest"); } catch (x) {} key = k; no = 0; raw = ""; location.hash = k; start(); return; }
+    if (++no < 3) { $("sub").className = "live off"; text($("sub"), "إعادة الاتصال..."); noT = setTimeout(function () { refresh(); }, 4000); return; }
+    gone = true; orders = []; raw = ""; $("list").innerHTML = $("log").innerHTML = "";
+    var a = ["main", "alogin", "login", "adm", "ref", "nav"]; for (var i = 0; i < a.length; i++) show(a[i], false);
+    err(""); text($("sub"), ""); show("lost", true);
+    text($("lostt"), e === "ended" ? "انتهى وقت هذا الرابط أو أوقفته الإدارة. اطلب رابطاً جديداً واضغط عليه." : "افتح الرابط الذي وصلك على واتساب من جديد، أو اطلبه من الإدارة.");
+  }
+  $("lostb").onclick = function () { var b = $("lostb"); text(b, "جارٍ المحاولة..."); refresh(function () { text(b, "إعادة المحاولة"); }); };
+  // رابط جديد ضُغط والصفحة مفتوحة أصلاً: المتصفح لا يعيد تحميلها، فنبدأ بالرابط الجديد هنا
+  window.addEventListener("hashchange", function () {
+    var k = location.hash.slice(1); if (!k || k === key) return;
+    key = k; if (isGuest()) setAdmin(""); ver++; no = 0; gone = false; orders = []; raw = ""; loaded = false; clearTimeout(noT); show("lost", false); show("login", false); err(""); start();
+  });
+
   function refresh(done) {
     if (!key || saving) { if (done) done(); return; }
     var v = ++ver;
     api({ a: "list" }, function (r) {
       if (done) done();
       if (v !== ver) return; // في تعديل أحدث من هالرد
-      if (r && r.error === "ended") { try { localStorage.removeItem("aa_guest"); } catch (e) {} orders = []; raw = ""; $("list").innerHTML = $("log").innerHTML = ""; if (location.hash) location.hash = ""; login("انتهت صلاحية هذا الرابط."); return; }
-      if (r && r.error === "key") { try { localStorage.removeItem("aa_key"); } catch (e) {} login("الرمز غير صحيح. اطلب الرابط من جديد."); return; }
+      if (r && (r.error === "ended" || r.error === "key")) { refused(r.error); return; }
       if (!r || !r.ok) { $("sub").className = "live off"; err("لا يوجد اتصال. قد تكون الأرقام المعروضة قديمة."); return; }
       try { localStorage.setItem(isGuest() ? "aa_guest" : "aa_key", key); } catch (e) {}
+      if (no) { no = 0; if (gone) { gone = false; show("lost", false); show("main", true); raw = ""; start(); return; } }
       err(""); startBell(); skew = r.now - new Date().getTime();
       if (ad && !r.adm) { setAdmin(""); err("انتهت جلسة الأدمن. ادخل من جديد."); }
       text($("sub"), "محدّثة " + clock(now())); $("sub").className = "live";
@@ -688,7 +713,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   setInterval(function () { if (!document.hidden && page === 2) loadVis(); }, 60000);
   $("login").onsubmit = function () { key = $("code").value.replace(/\s/g, ""); if (key) { err(""); location.hash = key; start(); } return false; };
   if (!url) { err("لم يُضف رابط الجدول في ملف config.js"); return; }
-  if (key) start(); else login("");
+  if (key) start(); else login("افتح الرابط الذي وصلك على واتساب. لا تحتاج إلى كلمة سر.");
   setInterval(function () { if (!document.hidden) refresh(); }, 30000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
 })();
