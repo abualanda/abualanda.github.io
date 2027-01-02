@@ -66,6 +66,9 @@ button:focus:not(:focus-visible), .btn:focus:not(:focus-visible) { outline: none
 .sbox input { padding-right: 46px; }
 .list { max-height: 246px; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; border: 2px solid #d5dce7; border-radius: 14px; }
 .hits { position: absolute; top: 100%; left: 0; right: 0; z-index: 30; margin-top: 4px; background: #fff; border-color: #1d2b45; -webkit-box-shadow: 0 10px 24px rgba(29,43,69,.22); box-shadow: 0 10px 24px rgba(29,43,69,.22); }
+/* البحث مفتوح: الحقل أعلى الشاشة، والنتائج تملأ ما بينه وبين لوحة المفاتيح، والشريط السفلي مخفي */
+.seek { padding-bottom: 100vh; }
+.seek .bar { display: none; }
 .hits .add { position: -webkit-sticky; position: sticky; bottom: 0; }
 .list button { display: block; width: 100%; min-height: 52px; padding: 9px 14px; border: 0; border-bottom: 1px solid #e3e8f0; background: #fff; font-size: 19px; line-height: 1.5; text-align: right; }
 .list button:last-child { border-bottom: 0; }
@@ -141,7 +144,7 @@ a.send { color: #fff; }
 .bar .todo { background: #dfe5ee; border-color: #dfe5ee; color: #4b5870; }
 #call1 { min-height: 52px; padding: 9px 8px; margin: 0 0 11px; font-size: 19px; }
 .after #call1 { margin: 12px 0 0; }
-@media (max-height: 430px) { .bar { position: static; } } /* لوحة المفاتيح مفتوحة: لا يغطي الشريط ما يُكتب */
+@media (max-height: 500px) { .bar { position: static; } } /* لوحة المفاتيح مفتوحة: لا يغطي الشريط ما يُكتب */
 .msg { border-radius: 14px; padding: 9px 14px; margin: 0 0 10px; font-size: 18px; }
 .good { background: #dcf3e5; color: #0a4c2b; }
 .warn { background: #fff0c4; color: #5a4100; }
@@ -466,7 +469,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     n = trim(n).replace(/\s*\+\s*/g, " ");
     if (n) one = { n: n, c: c };
     $("from").value = ""; hideHits(); openCat(-1); drawPlaces();
-    $("from").blur(); if (one) reveal($("c-what"), 0, 58); else reveal($("c-from")); // الاقتراحات الجاهزة تظهر فوق الشريط
+    $("from").blur(); seek(false); if (one) reveal($("c-what"), 0, 58); else reveal($("c-from")); // الاقتراحات الجاهزة تظهر فوق الشريط
   }
   function removePlace() {
     var c = one.c, k, p = parts(), was = p.length;
@@ -586,7 +589,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     for (i = 0; i < near.length; i++) rows.push([near[i][0], near[i][1], near[i][2], "near"]);
     for (i = 0; i < hit.length && rows.length < 25; i++) rows.push([hit[i][0], hit[i][1]]);
     fill($("hits"), rows, near.length && near[0][2] ? "" : q);
-    if (q) setTimeout(function () { reveal($("hits"), 170); }, 60);
+    if (seeking) fit();
   }
   function hideHits() { show("hits", false); }
 
@@ -603,14 +606,34 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
 
   // زر البحث ينقل المؤشر إلى الحقل فقط
   $("find").onclick = function () {
-    $("from").focus(); reveal($("from"));
+    $("from").focus();
   };
+  /* لوحة المفاتيح تغطي نصف الشاشة ولا يُبلّغ كل متصفح عنها: نرفع الحقل إلى الأعلى، ونقيس المساحة الظاهرة فوقها */
+  var seeking = false, offT = 0, VV = window.visualViewport;
+  function fit() {
+    var b = $("from").getBoundingClientRect(), h = VV ? VV.offsetTop + VV.height : window.innerHeight, m = h - b.bottom - 14;
+    $("hits").style.maxHeight = Math.max(160, VV || m < 420 ? m : 246) + "px";
+  }
+  function lift() { if (!seeking) return; var d = $("from").getBoundingClientRect().top - (VV ? VV.offsetTop : 0) - 10; if (Math.abs(d) > 2) window.scrollBy(0, d); fit(); }
+  function seek(on) {
+    if (seeking === on) return; seeking = on;
+    document.body.className = document.body.className.replace(/\s*\bseek\b/g, "") + (on ? " seek" : "");
+    if (on) { lift(); setTimeout(lift, 120); setTimeout(lift, 400); } else $("hits").style.maxHeight = "";
+  }
+  function kb() { // تغيّرت المساحة الظاهرة: الخانة التي يُكتب فيها تبقى ظاهرة
+    if (seeking) { lift(); return; }
+    var a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) setTimeout(function () { if (document.activeElement === a) reveal(a, 0, 6); }, 80);
+  }
+  if (VV) VV.addEventListener("resize", kb); window.addEventListener("resize", kb);
+  // سحب الصفحة خارج النتائج يغلق لوحة المفاتيح، فتظهر الصفحة كاملة
+  document.addEventListener("touchmove", function (e) { if (!seeking) return; var t = e.target; while (t) { if (t === $("hits") || t === $("from")) return; t = t.parentNode; } $("from").blur(); });
   $("hits").onmousedown = function (e) { e.preventDefault(); }; // تبقى لوحة المفاتيح مفتوحة فلا تضيع الضغطة
   function outside(e) { var t = e.target; while (t) { if (t === $("hits") || t === $("from") || t === $("find")) return; t = t.parentNode; } hideHits(); }
   document.addEventListener("touchstart", outside);
   document.addEventListener("mousedown", outside);
   document.addEventListener("focusin", outside);
-  $("from").onfocus = function () { if (trim(this.value)) drawHits(); };
+  $("from").onfocus = function () { clearTimeout(offT); seek(true); if (trim(this.value)) drawHits(); };
+  $("from").onblur = function () { clearTimeout(offT); offT = setTimeout(function () { seek(false); }, 250); }; // بعد اكتمال الضغطة، حتى لا يتحرك ما تحت الإصبع
 
   function openCat(i) {
     cat = i === cat ? -1 : i;
