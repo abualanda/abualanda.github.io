@@ -190,6 +190,14 @@ a.send { color: #fff; }
 #night.day p { color: #33445f; }
 #night.day b { color: #0f5fae; }
 #night.day small { color: #55657c; }
+.agree { text-align: center; font-size: 12px; color: #5f6c82; margin: 4px 0 -4px; line-height: 1.5; }
+.agree button { border: 0; background: none; padding: 10px 6px; margin: -10px -4px; font-size: 12px; color: #5f6c82; font-weight: 500; text-decoration: underline; }
+#terms { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1500; background: rgba(29,43,69,.55); }
+#terms > div { position: absolute; bottom: 0; left: 0; right: 0; max-width: 540px; max-height: 92%; margin: 0 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #fff; border-radius: 24px 24px 0 0; padding: 16px 20px 14px; }
+#terms h2 { font-size: 26px; font-weight: 800; line-height: 1.35; }
+#terms h3 { font-size: 19px; font-weight: 700; line-height: 1.4; margin: 9px 0 0; }
+#terms p { font-size: 17px; line-height: 1.55; color: #4b5870; }
+#terms .big { margin-top: 12px; background: #ffc629; }
 @media (max-height: 520px) { #night > div { padding-top: 24px; } #night small { margin-top: 20px; } }
 </style>
 </head>
@@ -266,7 +274,7 @@ a.send { color: #fff; }
       <div class="card sum"><h2 class="q" style="margin:10px 0 4px">ملخص الطلب</h2><div id="sum"></div></div>
     </div>
 
-    <div class="bar" id="bar"><div id="offline" class="msg err hide" role="alert" style="margin:0 0 8px">لا يوجد اتصال بالإنترنت. طلبك محفوظ هنا، فحاول مرة أخرى بعد قليل.</div><button type="button" id="more" class="big more hide">+ بدك كمان طلب من محل ثاني؟</button><button type="submit" class="big send" id="go"><span id="gol">متابعة</span> <i id="gof">(التوصيل <span id="total"></span>)</i></button></div>
+    <div class="bar" id="bar"><div id="offline" class="msg err hide" role="alert" style="margin:0 0 8px">لا يوجد اتصال بالإنترنت. طلبك محفوظ هنا، فحاول مرة أخرى بعد قليل.</div><button type="button" id="more" class="big more hide">+ بدك كمان طلب من محل ثاني؟</button><button type="submit" class="big send" id="go"><span id="gol">متابعة</span> <i id="gof">(التوصيل <span id="total"></span>)</i></button><p id="agree" class="agree hide">بتأكيد الطلب توافق على <button type="button" id="topen">شروط الخدمة</button></p></div>
     <button type="button" id="back" class="link back hide">رجوع</button>
   </form>
 
@@ -283,6 +291,7 @@ a.send { color: #fff; }
   </div>
 </div>
 
+<div id="terms" class="hide" role="dialog" aria-modal="true" aria-labelledby="termst"><div><h2 id="termst">شروط الخدمة</h2><p>باختصار، ليصلك طلبك بسهولة وأمان.</p><h3>كيف نعمل؟</h3><p>نستقبل طلبك وننسّقه مع مندوب مستقل، يشتريه من المحل ويوصله إليك.</p><h3>ماذا نوصل؟</h3><p>كل ما تحتاجه من محلات المنطقة. ونعتذر عن المواد الممنوعة والطرود المغلقة، ومن يطلبها يتحمل مسؤوليتها.</p><h3>إن واجهتك مشكلة</h3><p>افحص طلبك عند الاستلام، وراسلنا على صفحتنا خلال 24 ساعة لنساعدك.</p><h3>بياناتك</h3><p>نحفظ اسمك ورقمك وعنوانك وطلبك لتنفيذه وتحسين الخدمة، ونشاركها مع المندوب. ولا نعطيها لغيره إلا إذا ألزمنا القانون.</p><h3>مسؤولية كل طرف</h3><p>الزبون مسؤول عن صحة بياناته ومحتوى طلبه، والمحل عن جودة بضاعته، والمندوب عن قيادته وتصرفاته. ولا نتحمل المسؤولية عن أفعالهم بالقدر الذي يسمح به القانون. وقد نعتذر عن أي طلب يخالف هذه الشروط.</p><button type="button" id="tclose" class="big">حسناً، فهمت</button></div></div>
 <script src="config.js"></script>
 <script>
 /* المحلات: عدّل هنا. الترتيب: الاسم، الأيقونة، ما يظهر في القائمة (18 كحد أقصى)، ثلاثة اقتراحات، وما يظهر في البحث فقط */
@@ -695,6 +704,10 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     chosen = true; mode = m;
     if (m === "cur" && (!cur || new Date().getTime() - cur.t > 18e4) && geo !== "wait") locate(); else drawLoc();
   }
+  $("topen").onclick = function () { show("terms", true); try { history.pushState({ s: 3, t: 1 }, ""); } catch (e) {} $("terms").firstChild.scrollTop = 0; };
+  function shut() { if (window.history.state && history.state.t) history.back(); else show("terms", false); }
+  $("tclose").onclick = shut;
+  $("terms").onclick = function (e) { if (e.target === this) shut(); };
   $("m-cur").onclick = function () { setMode("cur"); };
   $("m-oth").onclick = function () { setMode("oth"); };
 
@@ -803,7 +816,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     $("order").style.pointerEvents = "none"; clearTimeout(hold); hold = setTimeout(function () { $("order").style.pointerEvents = ""; }, 500);
     for (i = 1; i < 4; i++) show("s" + i, i === n);
     document.body.className = n > 1 ? "small" : ""; if (n > 1) document.documentElement.className = "still"; // الحركة مرة واحدة عند الفتح
-    goLabel(one || trim($("from").value), $("what").value); show("back", n > 1); show("gof", n === 1 && !editing); if (n === 1) check(); else show("more", false);
+    goLabel(one || trim($("from").value), $("what").value); show("back", n > 1); show("agree", n === 3); show("gof", n === 1 && !editing); if (n === 1) check(); else show("more", false);
     // زر الاتصال: أول الصفحة في الخطوة الأولى، وآخرها بعد ذلك
     var f = $("order"), call = $("call1"); f.className = f.className.replace(/\s*\bafter\b/g, "") + (n > 1 ? " after" : ""); if (n > 1) f.appendChild(call); else f.insertBefore(call, f.firstChild); show("offline", false);
     if (!quiet) try { history.pushState({ s: n }, ""); } catch (e) {}
@@ -834,7 +847,7 @@ var CENTER = [31.9035, 35.9655], MAX_KM = 3.5;
     if (window.history.state && history.state.s === step) history.back(); else { endEdit(); go(3, true); }
   }
   // زر الرجوع في الهاتف يعود خطوة، ولا يخرج من الصفحة
-  window.addEventListener("popstate", function (e) { if (sent) return; endEdit(); var n = (e.state && e.state.s) || 1, d = data(); go(n === 3 && !(d.names.length && d.phone && d.name) ? 1 : n, true); });
+  window.addEventListener("popstate", function (e) { if ($("terms").className.indexOf("hide") < 0) { show("terms", false); return; } if (sent) return; endEdit(); var n = (e.state && e.state.s) || 1, d = data(); go(n === 3 && !(d.names.length && d.phone && d.name) ? 1 : n, true); });
   $("back").onclick = function () { if (window.history.state && history.state.s === step) history.back(); else if (editing) { endEdit(); go(3, true); } else go(step - 1, true); };
 
   function valid(list) {
