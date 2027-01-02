@@ -152,13 +152,14 @@ h2 { font-size: 19px; line-height: 1.4; margin-bottom: 8px; }
 label { display: block; font-size: 20px; font-weight: 700; margin-bottom: 8px; }
 input { display: block; width: 100%; font-family: inherit; font-size: 20px; border: 2px solid #8399a8; border-radius: 13px; padding: 11px 12px; margin-bottom: 10px; direction: ltr; }
 @media (prefers-reduced-motion: reduce) { .spin svg { -webkit-animation-duration: 3s; animation-duration: 3s; } }
-@media (max-width: 350px) { .nav button { font-size: 16px; } .per b { font-size: 31px; } h1 { font-size: 18px; } }
+@media (max-width: 480px) { .nav { padding: 0 6px; } .nav.four button { font-size: 16px; padding: 6px 1px 3px; } .nav.four .nb { margin-right: 3px; padding: 0 5px; min-width: 22px; } }
+@media (max-width: 350px) { .nav button { font-size: 16px; } .nav.four button { font-size: 14px; } .per b { font-size: 31px; } h1 { font-size: 18px; } }
 @media (min-width: 960px) {
   .in, .wrap { max-width: 1120px; }
   #orders { display: block !important; float: right; width: 42%; padding-left: 16px; }
   .nav { width: 58%; margin-right: 42%; }
   #n0 { display: none; }
-  #dash, #vis { float: left; width: 58%; }
+  #dash, #vis, #caps { float: left; width: 58%; }
   #main:after { content: ""; display: table; clear: both; }
 }
 #shift { border-right: 7px solid #48c98a; }
@@ -173,6 +174,11 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
 .chips button { flex: 1; margin: 0 3px; min-height: 44px; border: 2px solid #c5cedd; border-radius: 11px; background: #fff; font-size: 16px; }
 .pre { background: #1d2b45; color: #fff; border-radius: 13px; padding: 12px; text-align: center; font-size: 17px; line-height: 1.6; }
 .pre b { color: #ffc629; display: block; font-size: 20px; }
+.cap .hd { margin-bottom: 8px; }
+.cap h2 { margin: 0; }
+.row { display: flex; border-top: 1px solid #dfe5ed; padding: 7px 0; font-size: 17px; line-height: 1.45; }
+.row span { flex: none; width: 92px; color: #55657c; font-size: 15px; padding-top: 1px; }
+.row b { flex: 1; min-width: 0; font-weight: 400; word-wrap: break-word; }
 .stop { background: #e2502f; border-color: #e2502f; color: #fff; }
 </style>
 </head>
@@ -182,7 +188,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     <button type="button" id="ref" class="ib hide"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6M20 4v7h-7"/></svg>تحديث</button>
     <button type="button" id="adm" class="ib hide"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path id="lock" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="admt">أدمن</span></button>
   </div>
-  <div class="nav hide" id="nav"><button type="button" id="n0"></button><button type="button" id="n1"></button><button type="button" id="n2">الزوار</button></div>
+  <div class="nav hide" id="nav"><button type="button" id="n0"></button><button type="button" id="n1"></button><button type="button" id="n2">الزوار</button><button type="button" id="n3">الكباتن</button></div>
 </div></div>
 <div class="wrap">
   <div id="msg" class="msg hide" role="alert"></div>
@@ -217,6 +223,11 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
       <div class="card"><h2>محلات كتبها الزبائن وليست في القائمة</h2><div id="vnew"></div></div>
       <div class="card"><h2>من أين جاؤوا</h2><div id="vsrc"></div></div>
       <div class="card"><h2>آخر الزيارات</h2><div id="vlog"></div></div>
+    </div>
+    <div id="caps" class="hide">
+      <div class="card"><p class="herot">الكباتن المسجلون</p><p class="hero" id="capn"></p><p class="mut" id="capm"></p></div>
+      <div id="capl"></div>
+      <div class="card"><h2>رابط التسجيل</h2><p class="mut">أرسله لمن يريد العمل معنا.</p><div class="acts shr" id="capa"></div></div>
     </div>
     <div id="dash" class="hide">
       <div id="shift" class="card hide"></div>
@@ -622,9 +633,34 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     }
   }
 
+  /* ---------- الكباتن المسجلون: للأدمن فقط ---------- */
+  var caps = null, cbusy = false;
+  function loadCaps() {
+    if (cbusy || !key || !ad) return; cbusy = true;
+    api({ a: "caps" }, function (r) { cbusy = false; if (!ad) return; if (r && r.ok && r.c) caps = r.c; else if (!caps) { text($("capm"), r && r.error === "admin" ? "انتهت جلسة الأدمن. ادخل من جديد." : "تعذّر تحميل القائمة. حاول بعد قليل."); return; } drawCaps(); });
+  }
+  function drawCaps() {
+    var L = $("capl"), A = $("capa"), i, u = location.href.split(/[?#]/)[0].replace(/[^\/]*$/, "join.html"), m, k;
+    L.innerHTML = ""; A.innerHTML = "";
+    m = "أهلاً فيك 🌟 إذا حابب تشتغل معنا ككابتن توصيل، عبّي هالنموذج وإذا احتجنا بنتواصل معك:\n" + u;
+    link(A, "واتساب", "https://wa.me/?text=" + encodeURIComponent(m), "wa");
+    k = btn("btn", null, function () { copy(u, function (ok) { k.lastChild.nodeValue = ok ? "تم النسخ" : "لم يُنسخ"; setTimeout(function () { k.lastChild.nodeValue = "نسخ الرابط"; }, 2500); }); }); ico(k, "copy"); k.appendChild(document.createTextNode("نسخ الرابط")); A.appendChild(k);
+    if (!caps) { text($("capn"), "…"); text($("capm"), "جارٍ التحميل..."); return; }
+    text($("capn"), caps.length); text($("capm"), caps.length ? "الأحدث أولاً" : "لم يسجّل أحد بعد.");
+    for (i = 0; i < caps.length; i++) L.appendChild(capCard(caps[i]));
+  }
+  function capCard(o) {
+    var c = el("div", "card cap"), h = el("div", "hd"), a = el("div", "acts"), t, i, R = [["الهاتف", 0], ["السكن", o.area], ["الوسيلة", o.v + (o.car ? "، " + o.car : "")], ["الأوقات", o.h], ["الأيام", o.d], ["ملاحظاته", o.note], ["ملاحظاتك", o.my]];
+    h.appendChild(el("h2", "", o.name)); h.appendChild(el("span", "ago", o.t ? dayName(dayNo(now()) - dayNo(o.t)) + "، " + clock(o.t) : "")); c.appendChild(h);
+    for (i = 0; i < R.length; i++) { if (i && !R[i][1]) continue; t = el("div", "row"); t.appendChild(el("span", "", R[i][0])); var b = el("b", "", i ? R[i][1] : null); if (!i) b.appendChild(tel(o)); t.appendChild(b); c.appendChild(t); }
+    link(a, "اتصل", "tel:" + o.phone, "tel", " pri");
+    link(a, "واتساب", "https://wa.me/962" + o.phone.slice(1) + "?text=" + encodeURIComponent("مرحبا " + o.name.split(" ")[0] + "، معك إدارة توصيل أبو علندا بخصوص تسجيلك ككابتن 🛵"), "wa");
+    c.appendChild(a); return c;
+  }
+
   function draw() { alertNew(); drawOrders(); drawDash(); }
   function go(p) { if (!p && window.matchMedia && matchMedia("(min-width: 960px)").matches) p = 1; page = p; // على الكمبيوتر: الطلبات ظاهرة دائماً بجانب اللوحة
-    show("orders", p === 0); show("dash", p === 1); show("vis", p === 2); skin(); for (var i = 0; i < 3; i++) $("n" + i).className = (i === p ? "on" : "") + (i === 2 && !ad ? " hide" : ""); window.scrollTo(0, 0); if (p === 2) { drawVis(); loadVis(); } }
+    show("orders", p === 0); show("dash", p === 1); show("vis", p === 2); show("caps", p === 3); skin(); for (var i = 0; i < 4; i++) $("n" + i).className = (i === p ? "on" : "") + (i > 1 && !ad ? " hide" : ""); window.scrollTo(0, 0); if (p === 2) { drawVis(); loadVis(); } if (p === 3) { drawCaps(); loadCaps(); } }
   /* رابط الكابتن الاحتياطي: للأدمن فقط. يعمل حتى 4 فجراً، ولا يُظهر إلا طلبات الشفت */
   var gl = null, gBusy = false;
   function guestApi(d) {
@@ -694,19 +730,19 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
     c.appendChild(a); if (shBusy) for (i = 0; i < a.children.length; i++) a.children[i].disabled = true;
   }
   function setAdmin(t) {
-    ad = t; vis = null; per = { a: 0, n: 1 }; all = false; raw = "";
+    ad = t; vis = null; caps = null; $("capl").innerHTML = ""; per = { a: 0, n: 1 }; all = false; raw = "";
     try { if (t) sessionStorage.setItem("aa_ad", t); else sessionStorage.removeItem("aa_ad"); } catch (e) {}
     shEdit = false; skin(); go(t ? 1 : 0); drawDash(); drawShift(); drawGuest();
   }
   function skin() {
-    text($("n1"), ad ? "الداشبورد" : "سجل الطلبات"); show("n2", !!ad); show("adm", !isGuest()); show("ref", true); show("nav", true); drawOrders();
+    text($("n1"), ad ? "الداشبورد" : "سجل الطلبات"); show("n2", !!ad); show("n3", !!ad); show("adm", !isGuest()); show("ref", true); show("nav", true); $("nav").className = "nav" + (ad ? " four" : ""); drawOrders();
     text($("admt"), ad ? "خروج" : "أدمن"); $("lock").setAttribute("d", ad ? "M8 11V8a4 4 0 0 1 7.700-1.500" : "M8 11V8a4 4 0 0 1 8 0v3");
   }
   // تحديث يدوي، فوق التحديث التلقائي كل 30 ثانية
   $("ref").onclick = function () {
     var b = $("ref"), t = new Date().getTime();
     b.disabled = true; b.className = "ib spin";
-    if (page === 2) loadVis();
+    if (page === 2) loadVis(); if (page === 3) loadCaps();
     refresh(function () { setTimeout(function () { b.disabled = false; b.className = /hide/.test(b.className) ? "ib hide" : "ib"; }, Math.max(0, 600 - (new Date().getTime() - t))); });
   };
   var making = false;
@@ -739,6 +775,7 @@ input { display: block; width: 100%; font-family: inherit; font-size: 20px; bord
   $("n0").onclick = function () { go(0); };
   $("n1").onclick = function () { go(1); };
   $("n2").onclick = function () { go(2); };
+  $("n3").onclick = function () { go(3); };
   setInterval(function () { if (!document.hidden && page === 2) loadVis(); }, 60000);
   $("login").onsubmit = function () { key = $("code").value.replace(/\s/g, ""); if (key) { err(""); location.hash = key; start(); } return false; };
   if (!url) { err("لم يُضف رابط الجدول في ملف config.js"); return; }
